@@ -178,4 +178,92 @@
     <string name="cat_embedded_help">Imágenes JPEG encontradas dentro de otros archivos.</string>
     <string name="cat_orphans">Huérfanos</string>
     <string name="cat_orphans_help">Miniaturas e imágenes en caché que no coinciden con ninguna foto de tu galería: probablemente restos de fotos borradas.</string>
+
+    <!-- Bóveda -->
+    <string name="action_more">Más opciones</string>
+    <string name="action_continue">Continuar</string>
+    <string name="vault_locked_text">Las fotos de la bóveda están cifradas en este dispositivo, cada una con su propia clave. Las claves están protegidas por una clave del hardware seguro de Android que nunca sale de él.</string>
+    <string name="vault_unlock">Desbloquear</string>
+    <string name="vault_auth_title">Desbloquear bóveda</string>
+    <string name="vault_auth_subtitle">Confirma que eres tú</string>
+    <string name="vault_no_lock">Configura un bloqueo de pantalla (PIN, patrón o contraseña) para usar la bóveda.</string>
+    <string name="vault_open_security">Abrir ajustes de seguridad</string>
+    <string name="vault_empty">Tu bóveda está vacía. Haz una foto con la cámara de la app o importa fotos y vídeos de la galería.</string>
+    <string name="vault_camera">Cámara</string>
+    <string name="vault_import">Importar</string>
+    <string name="vault_lock">Bloquear</string>
+    <string name="vault_destroy">Destruir bóveda</string>
+    <plurals name="vault_delete_title">
+        <item quantity="one">¿Eliminar %d elemento de la bóveda?</item>
+        <item quantity="many">¿Eliminar %d elementos de la bóveda?</item>
+        <item quantity="other">¿Eliminar %d elementos de la bóveda?</item>
+    </plurals>
+    <string name="vault_delete_text">No se puede deshacer. Se destruye la clave de cada elemento y se sustituye la clave maestra de la bóveda, así que los datos cifrados no se podrán volver a leer.</string>
+    <string name="vault_destroy_title">¿Destruir la bóveda?</string>
+    <string name="vault_destroy_text">Primero se borran las claves de la bóveda, lo que hace ilegibles los %1$d elementos a la vez, y después se borran los archivos cifrados. No se puede deshacer.</string>
+    <string name="vault_destroy_confirm_title">¿Seguro?</string>
+    <string name="vault_destroy_confirm_text">Último paso: los %1$d elementos de la bóveda desaparecerán para siempre.</string>
+    <string name="vault_destroy_button">Destruir</string>
+    <string name="vault_destroyed">Bóveda destruida.</string>
+    <string name="vault_unavailable">No se puede abrir la bóveda: falta su clave o sus datos se modificaron.</string>
+    <string name="vault_pick_title">Elige elementos para la bóveda</string>
+    <string name="vault_add">Añadir a la bóveda</string>
+    <string name="vault_importing">Cifrando %1$d de %2$d…</string>
+    <string name="vault_imported">Añadidos %1$d a la bóveda (%2$d fallidos). Siguiente: eliminar a fondo los originales.</string>
+    <string name="camera_permission_text">ZeroFrame necesita la cámara para hacer fotos directamente en la bóveda. Cada foto se cifra en memoria antes de guardar nada.</string>
+    <string name="camera_grant">Permitir cámara</string>
+    <string name="camera_capture">Hacer foto</string>
+    <string name="camera_unavailable">No hay cámara disponible.</string>
+    <string name="camera_saved">Foto guardada en la bóveda.</string>
+    <string name="camera_failed">No se pudo hacer la foto.</string>
+
+    <!-- Borrado del espacio libre -->
+    <string name="wipe_title">Borrado del espacio libre</string>
+    <string name="wipe_internal">Almacenamiento interno</string>
+    <string name="wipe_explainer" formatted="false">El borrado del espacio libre llena el espacio vacío de un volumen con datos aleatorios y después los elimina. Así sobrescribe restos de archivos borrados que siguen en el espacio libre, cuando el almacenamiento lo permite. Tarda mucho (a menudo una hora o más), causa un ligero desgaste adicional de la memoria flash y está pensado para usarlo de vez en cuando, no después de cada borrado. Siempre deja libre un margen de seguridad para que el teléfono no se quede sin espacio, y solo empieza si se está cargando o con al menos un 30 % de batería.</string>
+    <string name="wipe_choose_volume">Volumen</string>
+    <string name="wipe_volume_stats">%1$s libres de %2$s · deja %3$s libres</string>
+    <string name="wipe_start">Iniciar borrado</string>
+    <string name="wipe_battery_low" formatted="false">Conecta el cargador o espera a que la batería esté al menos al 30 %.</string>
+    <string name="wipe_confirm_title">¿Iniciar el borrado del espacio libre?</string>
+    <string name="wipe_confirm_text">Puede tardar mucho y sigue en segundo plano con una notificación. Tus archivos no se tocan: solo se escriben y después se eliminan archivos de relleno temporales en la carpeta propia de ZeroFrame.</string>
+    <string name="wipe_running">Borrando el espacio libre de %1$s…</string>
+    <string name="wipe_channel">Borrado del espacio libre</string>
+    <string name="wipe_notification_title">Borrando espacio libre: %1$s</string>
+    <string name="wipe_notification_text">%1$s de %2$s</string>
+    <string name="wipe_done">Listo: se sobrescribieron %1$s de espacio libre. Archivos de relleno eliminados.</string>
+    <string name="wipe_cancelled">Cancelado tras %1$s. Archivos de relleno eliminados.</string>
+    <string name="wipe_low_storage">Detenido porque quedaba poco espacio (%1$s escritos). Archivos de relleno eliminados.</string>
+    <string name="wipe_time_limit">Detenido por el límite de tiempo en segundo plano de Android (%1$s escritos). Archivos de relleno eliminados; vuelve a ejecutarlo más tarde para continuar.</string>
+    <string name="wipe_failed">El borrado se detuvo por un error (%1$s escritos). Archivos de relleno eliminados.</string>
+
+    <!-- Ajustes -->
+    <string name="settings_storage">Acceso al almacenamiento</string>
+    <string name="settings_all_files_granted">Acceso a todos los archivos: permitido. La eliminación profunda puede sobrescribir y renombrar cualquier archivo, quitar las copias de .thumbnails, y se puede usar el escaneo completo.</string>
+    <string name="settings_all_files_denied">Acceso a todos los archivos: no permitido. La eliminación profunda pide permiso a Android por cada lote y no puede renombrar archivos ni llegar a las carpetas .thumbnails; solo está disponible el escaneo rápido.</string>
+    <string name="settings_legacy_granted">Permiso de almacenamiento: permitido. La eliminación profunda y el escaneo completo tienen acceso total.</string>
+    <string name="settings_legacy_denied">Permiso de almacenamiento: no permitido. La galería, la eliminación profunda y el escáner lo necesitan.</string>
+    <string name="settings_open_permission">Abrir ajustes de permisos</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Según el sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Según el sistema</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_licenses">Licencias de código abierto</string>
+    <string name="settings_source_code">Código fuente en GitHub</string>
+    <string name="settings_version">Versión %1$s · GPL-3.0-or-later</string>
+    <string name="settings_no_network">ZeroFrame no tiene permiso de internet: nada de lo que hagas aquí sale de tu dispositivo.</string>
+    <string name="guarantees_title">Qué puede y qué no puede garantizar la eliminación profunda</string>
+    <string name="guarantees_can_title">Qué hace</string>
+    <string name="guarantees_can">Para cada archivo sobrescribe todo su contenido una vez con datos aleatorios criptográficamente seguros y lo fuerza al disco, trunca el archivo, le pone un nombre aleatorio (con acceso a todos los archivos o permiso de almacenamiento), lo elimina junto con su entrada en el índice multimedia, quita las miniaturas que Android guarda de él y comprueba que el archivo y su entrada ya no existen. El informe muestra exactamente qué pasos funcionaron.</string>
+    <string name="guarantees_cannot_title">Qué no puede prometer</string>
+    <string name="guarantees_cannot" formatted="false">Ninguna app sin root puede prometer que los datos borrados sean 100 % irrecuperables. ZeroFrame solo puede trabajar con los archivos a los que Android le deja llegar, y no controla cómo guarda los datos internamente el chip de almacenamiento.</string>
+    <string name="guarantees_flash_title">Memoria flash</string>
+    <string name="guarantees_flash">Los teléfonos usan almacenamiento flash. Escribir encima de un archivo no garantiza que se sobrescriban las celdas físicas antiguas: el controlador puede escribir los datos nuevos en otro sitio (nivelación de desgaste) y guardar bloques de reserva inaccesibles. Lo que protege los datos borrados a ese nivel es el cifrado del almacenamiento de Android y TRIM, que hacen ilegibles los bloques liberados y los borran con el tiempo. El borrado del espacio libre ayuda, pero tampoco llega a los bloques de reserva.</string>
+    <string name="guarantees_copies_title">El riesgo real son las copias</string>
+    <string name="guarantees_copies">En los teléfonos actuales las fotos borradas suelen sobrevivir como copias: en papeleras, cachés de miniaturas, carpetas ocultas, apps de chat y copias de seguridad en la nube. La eliminación profunda, el buscador de copias parecidas y el escáner se ocupan de las copias de este dispositivo. Las copias en las carpetas privadas de otras apps (Android/data), en la nube o en los teléfonos de otras personas quedan fuera de su alcance: elimínalas tú.</string>
+    <string name="guarantees_vault_title">La bóveda</string>
+    <string name="guarantees_vault">Los elementos de la bóveda se cifran antes de escribirse, cada uno con su propia clave, y esas claves están protegidas por una clave del hardware seguro de Android. Eliminar un elemento destruye su clave y sustituye la clave maestra, así que ni siquiera una copia antigua de los archivos de la bóveda se puede descifrar. La bóveda está protegida por tu bloqueo de pantalla: quien conozca tu PIN o pueda desbloquear tu teléfono puede abrirla.</string>
 </resources>

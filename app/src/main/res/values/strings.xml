@@ -167,4 +167,91 @@
     <string name="cat_embedded_help">JPEG images found inside other files.</string>
     <string name="cat_orphans">Orphans</string>
     <string name="cat_orphans_help">Thumbnails and cached images that match no photo in your gallery: likely remains of deleted photos.</string>
+
+    <!-- Vault -->
+    <string name="action_more">More options</string>
+    <string name="action_continue">Continue</string>
+    <string name="vault_locked_text">Photos in the vault are encrypted on this device, each with its own key. The keys are protected by a key in Android\'s secure hardware that never leaves it.</string>
+    <string name="vault_unlock">Unlock</string>
+    <string name="vault_auth_title">Unlock vault</string>
+    <string name="vault_auth_subtitle">Confirm it\'s you</string>
+    <string name="vault_no_lock">Set a screen lock (PIN, pattern or password) to use the vault.</string>
+    <string name="vault_open_security">Open security settings</string>
+    <string name="vault_empty">Your vault is empty. Take a photo with the in-app camera or import photos and videos from the gallery.</string>
+    <string name="vault_camera">Camera</string>
+    <string name="vault_import">Import</string>
+    <string name="vault_lock">Lock</string>
+    <string name="vault_destroy">Destroy vault</string>
+    <plurals name="vault_delete_title">
+        <item quantity="one">Delete %d item from the vault?</item>
+        <item quantity="other">Delete %d items from the vault?</item>
+    </plurals>
+    <string name="vault_delete_text">This can\'t be undone. Each item\'s key is destroyed and the vault\'s master key is replaced, so the encrypted data can\'t be read again.</string>
+    <string name="vault_destroy_title">Destroy the vault?</string>
+    <string name="vault_destroy_text">This deletes the vault\'s keys first, which makes all %1$d items unreadable at once, then deletes the encrypted files. This can\'t be undone.</string>
+    <string name="vault_destroy_confirm_title">Are you sure?</string>
+    <string name="vault_destroy_confirm_text">Last step: all %1$d items in the vault will be gone for good.</string>
+    <string name="vault_destroy_button">Destroy</string>
+    <string name="vault_destroyed">Vault destroyed.</string>
+    <string name="vault_unavailable">The vault can\'t be opened: its key is missing or its data was changed.</string>
+    <string name="vault_pick_title">Choose items for the vault</string>
+    <string name="vault_add">Add to vault</string>
+    <string name="vault_importing">Encrypting %1$d of %2$d…</string>
+    <string name="vault_imported">Added %1$d to the vault (%2$d failed). Next: deep delete the originals.</string>
+    <string name="camera_permission_text">ZeroFrame needs the camera to take photos straight into the vault. Each photo is encrypted in memory before anything is saved.</string>
+    <string name="camera_grant">Allow camera</string>
+    <string name="camera_capture">Take photo</string>
+    <string name="camera_unavailable">No camera available.</string>
+    <string name="camera_saved">Photo saved to the vault.</string>
+    <string name="camera_failed">The photo couldn\'t be taken.</string>
+
+    <!-- Free-space wipe -->
+    <string name="wipe_title">Free-space wipe</string>
+    <string name="wipe_internal">Internal storage</string>
+    <string name="wipe_explainer" formatted="false">The free-space wipe fills the empty space of a storage volume with random data, then deletes it. This overwrites leftovers of deleted files that are still in free space where the storage allows it. It takes a long time (often an hour or more), causes slight extra wear on flash memory and is meant for occasional use, not after every delete. It always leaves a safety margin free so your phone never runs out of space, and it only starts while charging or with at least 30% battery.</string>
+    <string name="wipe_choose_volume">Volume</string>
+    <string name="wipe_volume_stats">%1$s free of %2$s · keeps %3$s free</string>
+    <string name="wipe_start">Start wipe</string>
+    <string name="wipe_battery_low" formatted="false">Connect the charger or wait until the battery is at least 30%.</string>
+    <string name="wipe_confirm_title">Start the free-space wipe?</string>
+    <string name="wipe_confirm_text">This can take a long time and keeps running in the background with a notification. Your files are not touched: only temporary fill files in ZeroFrame\'s own folder are written and then deleted.</string>
+    <string name="wipe_running">Wiping free space on %1$s…</string>
+    <string name="wipe_channel">Free-space wipe</string>
+    <string name="wipe_notification_title">Wiping free space: %1$s</string>
+    <string name="wipe_notification_text">%1$s of %2$s</string>
+    <string name="wipe_done">Done: %1$s of free space overwritten. Fill files deleted.</string>
+    <string name="wipe_cancelled">Cancelled after %1$s. Fill files deleted.</string>
+    <string name="wipe_low_storage">Stopped because storage ran low (%1$s written). Fill files deleted.</string>
+    <string name="wipe_time_limit">Stopped by Android\'s background time limit (%1$s written). Fill files deleted; run it again later to continue.</string>
+    <string name="wipe_failed">The wipe stopped with an error (%1$s written). Fill files deleted.</string>
+
+    <!-- Settings -->
+    <string name="settings_storage">Storage access</string>
+    <string name="settings_all_files_granted">All files access: allowed. Deep delete can overwrite and rename any file, remove .thumbnails copies, and the full scan can run.</string>
+    <string name="settings_all_files_denied">All files access: not allowed. Deep delete asks Android for permission per batch and can\'t rename files or reach .thumbnails folders; only the quick scan is available.</string>
+    <string name="settings_legacy_granted">Storage permission: allowed. Deep delete and the full scan have full access.</string>
+    <string name="settings_legacy_denied">Storage permission: not allowed. The gallery, deep delete and scanner need it.</string>
+    <string name="settings_open_permission">Open permission settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Follow system</string>
+    <string name="settings_about">About</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_source_code">Source code on GitHub</string>
+    <string name="settings_version">Version %1$s · GPL-3.0-or-later</string>
+    <string name="settings_no_network">ZeroFrame has no internet permission: nothing you do here leaves your device.</string>
+    <string name="guarantees_title">What deep delete can and can\'t guarantee</string>
+    <string name="guarantees_can_title">What it does</string>
+    <string name="guarantees_can">For each file it overwrites the whole content once with cryptographically random data and forces it to disk, truncates the file, renames it to a random name (with All files access or storage permission), deletes it and its media index entry, removes thumbnails Android keeps of it, and checks that the file and its entry are gone. The report shows exactly which of these steps worked.</string>
+    <string name="guarantees_cannot_title">What it can\'t promise</string>
+    <string name="guarantees_cannot" formatted="false">No app without root can promise that deleted data is 100% unrecoverable. ZeroFrame can only work on files Android lets it reach, and it can\'t control how the storage chip stores data internally.</string>
+    <string name="guarantees_flash_title">Flash memory</string>
+    <string name="guarantees_flash">Phones use flash storage. Writing over a file doesn\'t guarantee that the old physical cells are overwritten: the storage controller may write the new data elsewhere (wear leveling) and keep spare blocks out of reach. What protects deleted data at that level is Android\'s storage encryption and TRIM, which make freed blocks unreadable and erase them over time. The free-space wipe helps, but it can\'t reach spare blocks either.</string>
+    <string name="guarantees_copies_title">Copies are the real risk</string>
+    <string name="guarantees_copies">On modern phones deleted photos usually survive as copies: in trash folders, thumbnail caches, hidden folders, chat apps and cloud backups. Deep delete, the similar-copies finder and the scanner target the copies on this device. Copies in other apps\' private folders (Android/data), in the cloud or on other people\'s phones are out of reach: delete those yourself.</string>
+    <string name="guarantees_vault_title">The vault</string>
+    <string name="guarantees_vault">Vault items are encrypted before they are written, each with its own key, and those keys are wrapped by a key in Android\'s secure hardware. Deleting an item destroys its key and replaces the master key, so even an old copy of the vault\'s files can\'t be decrypted. The vault is protected by your screen lock; anyone who knows your PIN or can unlock your phone can open it.</string>
 </resources>

@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.numanpaf885.zeroframe.core.permissions.MediaAccess
 import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteSession
+import io.github.numanpaf885.zeroframe.vault.Vault
 import io.github.numanpaf885.zeroframe.core.permissions.StorageAccess
 import io.github.numanpaf885.zeroframe.gallery.data.Album
 import io.github.numanpaf885.zeroframe.gallery.data.DeleteOutcome
@@ -32,6 +33,7 @@ import javax.inject.Inject
 sealed interface GalleryEvent {
     data class Deleted(val count: Int, val failed: Int) : GalleryEvent
     data class Trashed(val count: Int) : GalleryEvent
+    data class Imported(val count: Int, val failed: Int) : GalleryEvent
 }
 
 /** Backs the photo grid, album grids and the full-screen viewer (nav args: bucket, newest, index). */
@@ -41,6 +43,7 @@ class GalleryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repo: MediaStoreRepository,
     private val deepDeleteSession: DeepDeleteSession,
+    private val vault: Vault,
     savedState: SavedStateHandle,
 ) : ViewModel() {
     val bucketId: Long? = savedState.get<String>(ARG_BUCKET)?.toLongOrNull()
@@ -97,6 +100,26 @@ class GalleryViewModel @Inject constructor(
         deletedSoFar = 0
         failedSoFar = 0
         viewModelScope.launch { handle(repo.delete(items.map { it.uri })) }
+    }
+
+    private val _importing = MutableStateFlow<Pair<Int, Int>?>(null)
+    /** (done, total) while items are being encrypted into the vault. */
+    val importing: StateFlow<Pair<Int, Int>?> = _importing.asStateFlow()
+
+    /** Encrypts [items] into the vault, then offers the originals (and similar copies) for deep delete. */
+    fun importToVault(items: List<GalleryItem>) {
+        viewModelScope.launch {
+            val imported = mutableListOf<GalleryItem>()
+            items.forEachIndexed { i, item ->
+                _importing.value = i to items.size
+                runCatching {
+                    vault.addFrom(item.uri, item.displayName, item.mimeType ?: "application/octet-stream", item.dateModifiedSec * 1000)
+                }.onSuccess { imported += item }
+            }
+            _importing.value = null
+            if (imported.isNotEmpty()) prepareDeepDelete(imported) else clearSelection()
+            _events.trySend(GalleryEvent.Imported(imported.size, items.size - imported.size))
+        }
     }
 
     /** Hands [items] to the deep delete screen. */

@@ -1,0 +1,9 @@
+First release.
+
+- Gallery
+- Deep delete
+- Similar copies
+- Leftover scanner
+- Encrypted vault
+- Free-space wipe
+- No internet permission

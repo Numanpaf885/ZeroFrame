@@ -22,6 +22,10 @@ import io.github.numanpaf885.zeroframe.core.ui.ZoomableBox
 
 /** Handles ACTION_VIEW for images and videos so ZeroFrame can be the default gallery. */
 class ViewerActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.numanpaf885.zeroframe.settings.AppSettings.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

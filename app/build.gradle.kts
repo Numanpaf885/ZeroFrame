@@ -24,8 +24,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing comes only from environment variables set by release.yml from repository
+    // secrets. Without them, assembleRelease produces an unsigned APK.
+    val keystore = providers.environmentVariable("ZF_KEYSTORE").orNull
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = providers.environmentVariable("ZF_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("ZF_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("ZF_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -51,8 +66,11 @@ android {
 }
 
 aboutLibraries {
-    // The build must not touch the network for license data either.
+    // The build must not touch the network for license data either; texts come from app/config.
     offlineMode = true
+    collect {
+        configPath = file("config")
+    }
 }
 
 tasks.withType<Test>().configureEach {

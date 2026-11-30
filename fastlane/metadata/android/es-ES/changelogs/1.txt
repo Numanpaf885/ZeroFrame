@@ -1,0 +1,9 @@
+Primera versión.
+
+- Galería
+- Borrado profundo
+- Copias similares
+- Buscador de sobrantes
+- Bóveda cifrada
+- Borrado del espacio libre
+- Sin permiso de internet

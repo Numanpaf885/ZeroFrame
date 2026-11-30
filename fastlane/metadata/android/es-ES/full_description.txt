@@ -1,0 +1,22 @@
+ZeroFrame es una galería de fotos privada y de código abierto para Android. Te ayuda a encontrar y borrar fotos y vídeos, incluidas las copias que otras aplicaciones y Android guardan sin que te des cuenta.
+
+FUNCIONES
+- Galería: consulta tus fotos y vídeos en el propio dispositivo.
+- Borrado profundo: sobrescribe una vez cada archivo seleccionado con datos aleatorios, lo fuerza a escribirse en disco, lo trunca y le cambia el nombre, lo borra y elimina las copias en miniatura que Android guarda de él. El informe muestra qué pasos han funcionado. No se borra nada si no lo seleccionas y lo confirmas.
+- Copias similares: busca fotos parecidas, para que elijas qué copias quieres borrar también en profundidad.
+- Buscador: busca fotos y vídeos sobrantes donde puede mirar una aplicación de recuperación sin root. Clasifica los resultados en Papelera, Miniaturas y cachés, Ocultos, Multimedia de apps, Disfrazados, Incrustados y Huérfanos.
+- Bóveda: guarda fotos y vídeos cifrados en el dispositivo, bloqueados con biometría o con el bloqueo de pantalla. Cada archivo tiene su propia clave, protegida con una clave maestra del Android Keystore. Al borrar un elemento de la bóveda, se destruye su clave. No se eliminan las copias que existían antes de que el archivo entrara en la bóveda.
+- Borrado del espacio libre: sobrescribe el espacio libre del dispositivo con datos aleatorios, como servicio en primer plano con una notificación de progreso.
+- Ajustes: estado del acceso al almacenamiento, tema, idioma y licencias de código abierto.
+
+LÍMITES
+- Los teléfonos guardan los datos en memoria flash. Sobrescribir un archivo no garantiza que se sobrescriban todas las copias físicas antiguas.
+- Las fotos borradas suelen sobrevivir como copias en carpetas de papelera, cachés de miniaturas, aplicaciones de mensajería y copias de seguridad en la nube. ZeroFrame no llega a las copias de servidores ni de teléfonos de otras personas.
+- En Android 11 y posteriores, la aplicación no puede leer las carpetas privadas de otras aplicaciones.
+- Si un buscador sin root no encuentra nada, ZeroFrame tampoco. Eso no demuestra que no exista ninguna copia.
+- La bóveda está protegida por el bloqueo de pantalla. Cualquiera que pueda desbloquear el teléfono puede abrirla.
+
+PRIVACIDAD
+ZeroFrame no tiene permiso de internet. No tiene acceso a la red, ni anuncios, ni analíticas, ni informes de fallos, ni cuentas. Tus archivos se quedan en tu dispositivo.
+
+Software libre con licencia GPL-3.0-or-later. Código fuente: https://github.com/Numanpaf885/ZeroFrame
