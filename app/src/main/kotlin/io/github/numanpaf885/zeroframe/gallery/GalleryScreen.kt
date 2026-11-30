@@ -1,12 +1,175 @@
 package io.github.numanpaf885.zeroframe.gallery
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.numanpaf885.zeroframe.R
-import io.github.numanpaf885.zeroframe.core.ui.PlaceholderScreen
+import io.github.numanpaf885.zeroframe.core.media.shareMedia
+import io.github.numanpaf885.zeroframe.core.permissions.LimitedAccessBanner
+import io.github.numanpaf885.zeroframe.core.permissions.MediaAccess
+import io.github.numanpaf885.zeroframe.core.permissions.MediaPermissionRequired
+import io.github.numanpaf885.zeroframe.core.permissions.rememberMediaPermissionRequest
+import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 
+/**
+ * The photo grid. Top level (no album): "Photos" and "Albums" tabs. Inside an album: just the grid.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GalleryScreen(modifier: Modifier = Modifier) {
-    PlaceholderScreen(stringResource(R.string.nav_gallery), modifier)
+fun GalleryScreen(
+    onOpenViewer: (bucketId: Long?, index: Int, newestFirst: Boolean) -> Unit,
+    onOpenAlbum: (bucketId: Long, name: String) -> Unit,
+    albumName: String? = null,
+    onBack: (() -> Unit)? = null,
+    vm: GalleryViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val access by vm.access.collectAsStateWithLifecycle()
+    val selection by vm.selection.collectAsStateWithLifecycle()
+    val newestFirst by vm.newestFirst.collectAsStateWithLifecycle()
+    val albums by vm.albums.collectAsStateWithLifecycle()
+    val items = vm.items.collectAsLazyPagingItems()
+    val snackbar = remember { SnackbarHostState() }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var confirmDelete by remember { mutableStateOf<List<GalleryItem>?>(null) }
+    val requestPermission = rememberMediaPermissionRequest { vm.reload() }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reload() }
+    BackHandler(enabled = selection.isNotEmpty()) { vm.clearSelection() }
+    DeleteEffects(vm, snackbar)
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            if (selection.isNotEmpty()) {
+                TopAppBar(
+                    title = { Text(pluralStringResource(R.plurals.selection_count, selection.size, selection.size)) },
+                    navigationIcon = {
+                        IconButton(onClick = vm::clearSelection) { Icon(Icons.Filled.Close, stringResource(R.string.action_clear_selection)) }
+                    },
+                    actions = {
+                        val chosen = selection.values.toList()
+                        IconButton(onClick = { shareMedia(context, chosen.map { it.uri }, chosen.map { it.mimeType }) }) {
+                            Icon(Icons.Filled.Share, stringResource(R.string.action_share))
+                        }
+                        IconButton(onClick = { confirmDelete = chosen }) {
+                            Icon(Icons.Filled.Delete, stringResource(R.string.action_delete))
+                        }
+                    },
+                )
+            } else {
+                TopAppBar(
+                    title = { Text(albumName ?: stringResource(R.string.nav_gallery)) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+                        }
+                    },
+                    actions = {
+                        if (access != MediaAccess.None) {
+                            TextButton(onClick = vm::toggleSort) {
+                                Text(stringResource(if (newestFirst) R.string.gallery_sort_newest else R.string.gallery_sort_oldest))
+                            }
+                        }
+                    },
+                )
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (access == MediaAccess.None) {
+                MediaPermissionRequired(onRequest = requestPermission)
+                return@Column
+            }
+            if (access == MediaAccess.Partial) LimitedAccessBanner(onSelectMore = requestPermission)
+            if (vm.bucketId == null) {
+                TabRow(selectedTabIndex = tab) {
+                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.gallery_tab_photos)) })
+                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.gallery_tab_albums)) })
+                }
+            }
+            if (tab == 1 && vm.bucketId == null) {
+                AlbumGrid(albums, onOpen = { onOpenAlbum(it.bucketId, it.name) })
+            } else if (items.itemCount == 0) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.gallery_empty)) }
+            } else {
+                MediaGrid(
+                    items = items,
+                    selected = selection.keys,
+                    onOpen = { index -> onOpenViewer(vm.bucketId, index, newestFirst) },
+                    onToggle = vm::toggleSelection,
+                )
+            }
+        }
+    }
+
+    confirmDelete?.let { chosen ->
+        DeleteConfirmDialog(count = chosen.size, onConfirm = { vm.delete(chosen) }, onDismiss = { confirmDelete = null })
+    }
+}
+
+/** Launches system consent dialogs for deletes and shows the outcome as a snackbar. */
+@Composable
+fun DeleteEffects(vm: GalleryViewModel, snackbar: SnackbarHostState) {
+    val context = LocalContext.current
+    val consent by vm.consent.collectAsStateWithLifecycle()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        vm.onConsentResult(it.resultCode == Activity.RESULT_OK)
+    }
+    LaunchedEffect(consent) {
+        consent?.let { launcher.launch(IntentSenderRequest.Builder(it.intentSender).build()) }
+    }
+    LaunchedEffect(vm) {
+        vm.events.collect { event ->
+            val res = context.resources
+            val text = when (event) {
+                is GalleryEvent.Trashed -> res.getQuantityString(R.plurals.trash_done, event.count, event.count)
+                is GalleryEvent.Deleted -> buildString {
+                    append(res.getQuantityString(R.plurals.delete_done, event.count, event.count))
+                    if (event.failed > 0) append(" ").append(res.getQuantityString(R.plurals.delete_failed, event.failed, event.failed))
+                }
+            }
+            snackbar.showSnackbar(text)
+        }
+    }
 }

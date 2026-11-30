@@ -76,6 +76,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: List Android 37 SDK packages (diagnostic)
+        if: matrix.api == 37
+        run: sdkmanager --list 2>/dev/null | grep -E "android-37" | sort -u | head -40 || true
+
       - name: Build app and test APKs
         run: ./gradlew assembleDebug assembleDebugAndroidTest
 

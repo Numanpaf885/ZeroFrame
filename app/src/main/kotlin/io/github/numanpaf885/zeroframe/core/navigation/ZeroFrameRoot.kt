@@ -1,7 +1,10 @@
 package io.github.numanpaf885.zeroframe.core.navigation
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -19,18 +22,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import io.github.numanpaf885.zeroframe.R
 import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
+import io.github.numanpaf885.zeroframe.gallery.viewer.ViewerScreen
 import io.github.numanpaf885.zeroframe.scanner.ScannerScreen
 import io.github.numanpaf885.zeroframe.settings.SettingsScreen
 import io.github.numanpaf885.zeroframe.vault.VaultScreen
@@ -44,41 +49,50 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
     Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
 }
 
+private const val ALBUM = "album/{bucket}?name={name}"
+private const val VIEWER = "viewer?bucket={bucket}&index={index}&newest={newest}"
+
 /** App shell: bottom bar on compact widths, navigation rail on medium/expanded (tablets, foldables). */
 @Composable
 fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
     val navController = rememberNavController()
     val current = navController.currentBackStackEntryAsState().value?.destination?.route
+    val showNav = current != VIEWER
+    val compact = widthSizeClass == WindowWidthSizeClass.Compact
+    fun selected(dest: TopLevel) = current == dest.route || (dest == TopLevel.Gallery && current == ALBUM)
     val navigate = { dest: TopLevel -> navController.navigateTopLevel(dest.route) }
 
-    if (widthSizeClass == WindowWidthSizeClass.Compact) {
-        Scaffold(
-            bottomBar = {
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (showNav && compact) {
                 NavigationBar {
                     TopLevel.entries.forEach { dest ->
                         NavigationBarItem(
-                            selected = current == dest.route,
+                            selected = selected(dest),
                             onClick = { navigate(dest) },
                             icon = { Icon(dest.icon, contentDescription = null) },
                             label = { Text(stringResource(dest.label)) },
                         )
                     }
                 }
-            },
-        ) { padding -> AppNavHost(navController, Modifier.padding(padding)) }
-    } else {
-        Row(Modifier.fillMaxSize()) {
-            NavigationRail {
-                TopLevel.entries.forEach { dest ->
-                    NavigationRailItem(
-                        selected = current == dest.route,
-                        onClick = { navigate(dest) },
-                        icon = { Icon(dest.icon, contentDescription = null) },
-                        label = { Text(stringResource(dest.label)) },
-                    )
+            }
+        },
+    ) { padding ->
+        Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            if (showNav && !compact) {
+                NavigationRail {
+                    TopLevel.entries.forEach { dest ->
+                        NavigationRailItem(
+                            selected = selected(dest),
+                            onClick = { navigate(dest) },
+                            icon = { Icon(dest.icon, contentDescription = null) },
+                            label = { Text(stringResource(dest.label)) },
+                        )
+                    }
                 }
             }
-            Scaffold { padding -> AppNavHost(navController, Modifier.padding(padding)) }
+            AppNavHost(navController, Modifier.weight(1f))
         }
     }
 }
@@ -91,8 +105,34 @@ private fun NavHostController.navigateTopLevel(route: String) = navigate(route) 
 
 @Composable
 private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
+    val openViewer = { bucket: Long?, index: Int, newest: Boolean ->
+        navController.navigate("viewer?bucket=${bucket ?: ""}&index=$index&newest=$newest")
+    }
+    val openAlbum = { bucket: Long, name: String -> navController.navigate("album/$bucket?name=${Uri.encode(name)}") }
     NavHost(navController, startDestination = TopLevel.Gallery.route, modifier = modifier) {
-        composable(TopLevel.Gallery.route) { GalleryScreen() }
+        composable(TopLevel.Gallery.route) { GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum) }
+        composable(
+            ALBUM,
+            arguments = listOf(
+                navArgument("bucket") { type = NavType.StringType },
+                navArgument("name") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
+        ) { entry ->
+            GalleryScreen(
+                onOpenViewer = openViewer,
+                onOpenAlbum = openAlbum,
+                albumName = entry.arguments?.getString("name"),
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
+            VIEWER,
+            arguments = listOf(
+                navArgument("bucket") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("index") { type = NavType.StringType; defaultValue = "0" },
+                navArgument("newest") { type = NavType.StringType; defaultValue = "true" },
+            ),
+        ) { ViewerScreen(onBack = { navController.popBackStack() }) }
         composable(TopLevel.Scanner.route) { ScannerScreen() }
         composable(TopLevel.Vault.route) { VaultScreen() }
         composable(TopLevel.Wipe.route) { WipeScreen() }

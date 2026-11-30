@@ -1,10 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">ZeroFrame</string>
+
+    <!-- Navigation -->
     <string name="nav_gallery">Gallery</string>
     <string name="nav_scanner">Scanner</string>
     <string name="nav_vault">Vault</string>
     <string name="nav_wipe">Wipe</string>
     <string name="nav_settings">Settings</string>
     <string name="placeholder_coming_soon">Coming soon</string>
+
+    <!-- Common actions -->
+    <string name="action_share">Share</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_move_to_trash">Move to trash</string>
+    <string name="action_info">Details</string>
+    <string name="action_back">Back</string>
+    <string name="action_play">Play video</string>
+    <string name="action_clear_selection">Clear selection</string>
+
+    <!-- Gallery -->
+    <string name="gallery_tab_photos">Photos</string>
+    <string name="gallery_tab_albums">Albums</string>
+    <string name="gallery_sort_newest">Newest first</string>
+    <string name="gallery_sort_oldest">Oldest first</string>
+    <string name="gallery_empty">No photos or videos found.</string>
+    <string name="cd_photo">Photo %1$s</string>
+    <string name="cd_video">Video %1$s</string>
+    <string name="viewer_open_failed">This file can\'t be opened.</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+
+    <!-- Info sheet -->
+    <string name="info_name">Name</string>
+    <string name="info_date">Date</string>
+    <string name="info_size">Size</string>
+    <string name="info_resolution">Resolution</string>
+    <string name="info_duration">Duration</string>
+    <string name="info_type">Type</string>
+    <string name="info_album">Album</string>
+    <string name="info_location">Location</string>
+
+    <!-- Permissions -->
+    <string name="permission_media_title">Allow access to photos and videos</string>
+    <string name="permission_media_text">ZeroFrame needs to read your photos and videos to show them. Without this permission the gallery and scanner can\'t see your media, but the vault and free-space wipe still work. Nothing leaves your device: the app has no internet access.</string>
+    <string name="permission_grant">Allow access</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_limited_text">Limited access: ZeroFrame only sees the photos and videos you selected.</string>
+    <string name="permission_select_more">Select more</string>
+    <string name="permission_allow_all">Allow all</string>
+
+    <!-- Normal delete -->
+    <plurals name="delete_trash_title">
+        <item quantity="one">Move %d item to the trash?</item>
+        <item quantity="other">Move %d items to the trash?</item>
+    </plurals>
+    <string name="delete_trash_text">Android keeps trashed items for about 30 days, then deletes them. Until then you can restore them. This is a normal delete, not a deep delete.</string>
+    <plurals name="delete_permanent_title">
+        <item quantity="one">Delete %d item?</item>
+        <item quantity="other">Delete %d items?</item>
+    </plurals>
+    <string name="delete_permanent_text">This can\'t be undone. A normal delete removes the file but doesn\'t overwrite its data; use Deep delete for that.</string>
+    <plurals name="trash_done">
+        <item quantity="one">Moved %d item to the trash.</item>
+        <item quantity="other">Moved %d items to the trash.</item>
+    </plurals>
+    <plurals name="delete_done">
+        <item quantity="one">Deleted %d item.</item>
+        <item quantity="other">Deleted %d items.</item>
+    </plurals>
+    <plurals name="delete_failed">
+        <item quantity="one">%d item couldn\'t be deleted.</item>
+        <item quantity="other">%d items couldn\'t be deleted.</item>
+    </plurals>
 </resources>

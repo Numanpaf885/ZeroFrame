@@ -1,9 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Navegación -->
     <string name="nav_gallery">Galería</string>
     <string name="nav_scanner">Escáner</string>
     <string name="nav_vault">Bóveda</string>
     <string name="nav_wipe">Borrado</string>
     <string name="nav_settings">Ajustes</string>
     <string name="placeholder_coming_soon">Próximamente</string>
+
+    <!-- Acciones comunes -->
+    <string name="action_share">Compartir</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_move_to_trash">Mover a la papelera</string>
+    <string name="action_info">Detalles</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_play">Reproducir vídeo</string>
+    <string name="action_clear_selection">Borrar selección</string>
+
+    <!-- Galería -->
+    <string name="gallery_tab_photos">Fotos</string>
+    <string name="gallery_tab_albums">Álbumes</string>
+    <string name="gallery_sort_newest">Más recientes primero</string>
+    <string name="gallery_sort_oldest">Más antiguas primero</string>
+    <string name="gallery_empty">No se encontraron fotos ni vídeos.</string>
+    <string name="cd_photo">Foto %1$s</string>
+    <string name="cd_video">Vídeo %1$s</string>
+    <string name="viewer_open_failed">No se puede abrir este archivo.</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d seleccionado</item>
+        <item quantity="many">%d seleccionados</item>
+        <item quantity="other">%d seleccionados</item>
+    </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+
+    <!-- Hoja de información -->
+    <string name="info_name">Nombre</string>
+    <string name="info_date">Fecha</string>
+    <string name="info_size">Tamaño</string>
+    <string name="info_resolution">Resolución</string>
+    <string name="info_duration">Duración</string>
+    <string name="info_type">Tipo</string>
+    <string name="info_album">Álbum</string>
+    <string name="info_location">Ubicación</string>
+
+    <!-- Permisos -->
+    <string name="permission_media_title">Permite el acceso a fotos y vídeos</string>
+    <string name="permission_media_text">ZeroFrame necesita leer tus fotos y vídeos para mostrarlos. Sin este permiso la galería y el escáner no pueden ver tus archivos, pero la bóveda y el borrado del espacio libre siguen funcionando. Nada sale de tu dispositivo: la app no tiene acceso a internet.</string>
+    <string name="permission_grant">Permitir acceso</string>
+    <string name="permission_open_settings">Abrir ajustes</string>
+    <string name="permission_limited_text">Acceso limitado: ZeroFrame solo ve las fotos y vídeos que seleccionaste.</string>
+    <string name="permission_select_more">Seleccionar más</string>
+    <string name="permission_allow_all">Permitir todo</string>
+
+    <!-- Eliminación normal -->
+    <plurals name="delete_trash_title">
+        <item quantity="one">¿Mover %d elemento a la papelera?</item>
+        <item quantity="many">¿Mover %d elementos a la papelera?</item>
+        <item quantity="other">¿Mover %d elementos a la papelera?</item>
+    </plurals>
+    <string name="delete_trash_text">Android guarda los elementos de la papelera unos 30 días y luego los elimina. Hasta entonces puedes restaurarlos. Esto es una eliminación normal, no una eliminación profunda.</string>
+    <plurals name="delete_permanent_title">
+        <item quantity="one">¿Eliminar %d elemento?</item>
+        <item quantity="many">¿Eliminar %d elementos?</item>
+        <item quantity="other">¿Eliminar %d elementos?</item>
+    </plurals>
+    <string name="delete_permanent_text">No se puede deshacer. Una eliminación normal quita el archivo pero no sobrescribe sus datos; para eso usa la eliminación profunda.</string>
+    <plurals name="trash_done">
+        <item quantity="one">%d elemento movido a la papelera.</item>
+        <item quantity="many">%d elementos movidos a la papelera.</item>
+        <item quantity="other">%d elementos movidos a la papelera.</item>
+    </plurals>
+    <plurals name="delete_done">
+        <item quantity="one">%d elemento eliminado.</item>
+        <item quantity="many">%d elementos eliminados.</item>
+        <item quantity="other">%d elementos eliminados.</item>
+    </plurals>
+    <plurals name="delete_failed">
+        <item quantity="one">No se pudo eliminar %d elemento.</item>
+        <item quantity="many">No se pudieron eliminar %d elementos.</item>
+        <item quantity="other">No se pudieron eliminar %d elementos.</item>
+    </plurals>
 </resources>
