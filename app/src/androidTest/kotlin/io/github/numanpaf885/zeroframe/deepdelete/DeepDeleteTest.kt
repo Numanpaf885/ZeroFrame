@@ -87,7 +87,7 @@ class DeepDeleteTest {
     }
 
     /**
-     * Where Android keeps thumbnails varies: API <= 29 exposes them (legacy table, .thumbnails), some
+     * Where Android keeps thumbnails varies: API <= 28 exposes them (legacy table, .thumbnails), some
      * later releases keep them in MediaProvider's private storage. Whatever an app can reach must be
      * removed and counted; and afterwards Android must not serve a thumbnail for the item any more.
      */
@@ -97,7 +97,8 @@ class DeepDeleteTest {
         val item = repo.item(created.id)!!
         createThumbnail(created.id, item.uri)
         val reachable = deleter.thumbnailFiles(item).filter { it.exists() }
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // API <= 28 creates the legacy thumbnail row + file synchronously; later MediaProvider writes lazily.
             assertTrue("no thumbnail found among ${deleter.thumbnailFiles(item)}", reachable.isNotEmpty())
         }
 
