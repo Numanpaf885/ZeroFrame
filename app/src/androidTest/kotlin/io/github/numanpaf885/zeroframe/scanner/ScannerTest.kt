@@ -24,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
@@ -31,6 +32,9 @@ import kotlin.time.Duration.Companion.minutes
 /** Full scan of the emulator; the only files it acts on are the ones this test creates. */
 @RunWith(AndroidJUnit4::class)
 class ScannerTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(300)
+
     @get:Rule
     val permissions: GrantPermissionRule = GrantPermissionRule.grant(*StorageAccess.mediaPermissions())
 

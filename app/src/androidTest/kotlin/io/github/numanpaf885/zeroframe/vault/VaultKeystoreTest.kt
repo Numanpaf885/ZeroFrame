@@ -9,7 +9,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.io.File
 import java.security.GeneralSecurityException
@@ -18,6 +20,9 @@ import java.util.Random
 /** The vault against the real Android Keystore (TEE on emulators; StrongBox where present). */
 @RunWith(AndroidJUnit4::class)
 class VaultKeystoreTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(300)
+
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val dir = File(context.noBackupFilesDir, "vault-test")
     private val keys = AndroidKeystoreMasterKeys(prefix = "zeroframe_test_") // never the real vault's keys

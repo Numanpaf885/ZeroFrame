@@ -10,10 +10,14 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NavigationSmokeTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(300)
+
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 

@@ -7,7 +7,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
@@ -15,6 +17,9 @@ import kotlin.time.Duration.Companion.minutes
 /** Free-space wipe on the emulator's internal storage, capped at 50 MB. */
 @RunWith(AndroidJUnit4::class)
 class WipeEngineTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(300)
+
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val engine = WipeEngine(context)
     private val cap = 50L * 1024 * 1024
