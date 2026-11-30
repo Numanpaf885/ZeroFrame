@@ -145,14 +145,15 @@ The workflow needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWO
 and `KEY_PASSWORD`. To create the keystore and the secrets:
 
 ```sh
+mkdir -p ~/zeroframe-keys && cd ~/zeroframe-keys   # outside the repository
 keytool -genkeypair -v -keystore zeroframe-release.jks -alias zeroframe \
   -keyalg RSA -keysize 4096 -validity 10000
 
-base64 -w0 zeroframe-release.jks > keystore.b64
-gh secret set KEYSTORE_BASE64 < keystore.b64
-gh secret set KEYSTORE_PASSWORD
-gh secret set KEY_ALIAS --body zeroframe
-gh secret set KEY_PASSWORD
+openssl base64 -A -in zeroframe-release.jks > keystore.b64   # works on Linux and macOS
+gh secret set KEYSTORE_BASE64 --repo Numanpaf885/ZeroFrame < keystore.b64
+gh secret set KEYSTORE_PASSWORD --repo Numanpaf885/ZeroFrame
+gh secret set KEY_ALIAS --repo Numanpaf885/ZeroFrame --body zeroframe
+gh secret set KEY_PASSWORD --repo Numanpaf885/ZeroFrame
 rm keystore.b64
 ```
 

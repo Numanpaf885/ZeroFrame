@@ -153,14 +153,15 @@ El flujo necesita estos secretos del repositorio: `KEYSTORE_BASE64`, `KEYSTORE_P
 y `KEY_PASSWORD`. Para crear el almacén de claves y los secretos:
 
 ```sh
+mkdir -p ~/zeroframe-keys && cd ~/zeroframe-keys   # fuera del repositorio
 keytool -genkeypair -v -keystore zeroframe-release.jks -alias zeroframe \
   -keyalg RSA -keysize 4096 -validity 10000
 
-base64 -w0 zeroframe-release.jks > keystore.b64
-gh secret set KEYSTORE_BASE64 < keystore.b64
-gh secret set KEYSTORE_PASSWORD
-gh secret set KEY_ALIAS --body zeroframe
-gh secret set KEY_PASSWORD
+openssl base64 -A -in zeroframe-release.jks > keystore.b64   # funciona en Linux y macOS
+gh secret set KEYSTORE_BASE64 --repo Numanpaf885/ZeroFrame < keystore.b64
+gh secret set KEYSTORE_PASSWORD --repo Numanpaf885/ZeroFrame
+gh secret set KEY_ALIAS --repo Numanpaf885/ZeroFrame --body zeroframe
+gh secret set KEY_PASSWORD --repo Numanpaf885/ZeroFrame
 rm keystore.b64
 ```
 
