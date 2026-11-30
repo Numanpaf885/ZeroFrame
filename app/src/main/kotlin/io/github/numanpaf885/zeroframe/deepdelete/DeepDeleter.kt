@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.numanpaf885.zeroframe.core.crypto.RandomStream
 import io.github.numanpaf885.zeroframe.core.db.HashDao
+import io.github.numanpaf885.zeroframe.core.media.Volumes
 import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 import io.github.numanpaf885.zeroframe.gallery.data.MediaStoreRepository
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +39,12 @@ data class DeepDeleteReport(
     val rowGone: Boolean,
     val fileGone: Boolean?,
     val thumbnailsRemoved: Int,
+    /** True for a JPEG carved from a larger file: overwritten in place, the container file is kept. */
+    val embedded: Boolean = false,
 )
 
 /** Handed to the test hook after the random overwrite is on disk, before truncation. */
-class OverwriteCheckpoint(val item: GalleryItem, val readBack: () -> ByteArray)
+class OverwriteCheckpoint(val name: String, val readBack: () -> ByteArray)
 
 /**
  * Deep delete, per item: overwrite the whole file once with CSPRNG data and force it to disk,
@@ -91,7 +94,7 @@ class DeepDeleter @Inject constructor(
             if (file != null) {
                 w.mode = Mode.Path
                 w.file = file
-                w.overwritten = runCatching { overwriteFile(w.item, file) }.isSuccess
+                w.overwritten = runCatching { overwriteFile(w.item.displayName, file) }.isSuccess
                 if (!w.overwritten) w.skip = SkipReason.Failed
             } else {
                 w.mode = Mode.Uri
@@ -171,6 +174,51 @@ class DeepDeleter @Inject constructor(
         }
     }
 
+    /** Deep delete of a file MediaStore doesn't index (needs path access). */
+    suspend fun deepDeleteFile(path: String): DeepDeleteReport = withContext(Dispatchers.IO) {
+        val file = File(path)
+        if (!file.canWrite()) {
+            return@withContext DeepDeleteReport(file.name, false, SkipReason.NoWriteAccess, null, false, true, !file.exists(), 0)
+        }
+        val overwritten = runCatching { overwriteFile(file.name, file) }.isSuccess
+        val target = renameRandom(file)
+        val deleted = target.delete() || !target.exists()
+        DeepDeleteReport(
+            name = file.name,
+            overwritten = overwritten,
+            overwriteSkipped = if (overwritten) null else SkipReason.Failed,
+            renamed = target != file,
+            deleted = deleted,
+            rowGone = true,
+            fileGone = !file.exists() && !target.exists(),
+            thumbnailsRemoved = 0,
+        )
+    }
+
+    /** Overwrites [length] bytes at [offset] inside [path] (a carved JPEG) and forces them to disk. */
+    suspend fun overwriteEmbedded(path: String, offset: Long, length: Long, name: String): DeepDeleteReport =
+        withContext(Dispatchers.IO) {
+            val file = File(path)
+            val ok = file.canWrite() && runCatching {
+                RandomAccessFile(file, "rw").use { raf ->
+                    require(offset + length <= raf.length())
+                    overwrite(raf.channel, length, offset)
+                    testHook?.invoke(OverwriteCheckpoint(name) { ByteArray(length.toInt()).also { raf.seek(offset); raf.readFully(it) } })
+                }
+            }.isSuccess
+            DeepDeleteReport(
+                name = name,
+                overwritten = ok,
+                overwriteSkipped = if (ok) null else if (file.canWrite()) SkipReason.Failed else SkipReason.NoWriteAccess,
+                renamed = null,
+                deleted = ok,
+                rowGone = true,
+                fileGone = null,
+                thumbnailsRemoved = 0,
+                embedded = true,
+            )
+        }
+
     /** The item's file if we may write it by path. */
     private fun writableFile(item: GalleryItem): File? {
         val path = item.path ?: return null
@@ -178,11 +226,11 @@ class DeepDeleter @Inject constructor(
         return file.takeIf { it.isFile && it.canWrite() }
     }
 
-    private fun overwriteFile(item: GalleryItem, file: File) {
+    private fun overwriteFile(name: String, file: File) {
         RandomAccessFile(file, "rw").use { raf ->
             val channel = raf.channel
             overwrite(channel, channel.size())
-            testHook?.invoke(OverwriteCheckpoint(item) { file.readBytes() })
+            testHook?.invoke(OverwriteCheckpoint(name) { file.readBytes() })
             channel.truncate(0)
             channel.force(true)
         }
@@ -194,7 +242,7 @@ class DeepDeleter @Inject constructor(
         ParcelFileDescriptor.AutoCloseOutputStream(pfd).use { stream ->
             val channel = stream.channel
             overwrite(channel, maxOf(channel.size(), item.size))
-            testHook?.invoke(OverwriteCheckpoint(item) { readUri(item.uri) })
+            testHook?.invoke(OverwriteCheckpoint(item.displayName) { readUri(item.uri) })
             channel.truncate(0)
             channel.force(true)
         }
@@ -203,13 +251,14 @@ class DeepDeleter @Inject constructor(
         e
     }
 
-    /** Writes [length] CSPRNG bytes from position 0 in 1 MiB chunks, then forces them to disk. */
-    private fun overwrite(channel: FileChannel, length: Long) {
+    /** Writes [length] CSPRNG bytes from [start] in 1 MiB chunks, then forces them to disk. */
+    private fun overwrite(channel: FileChannel, length: Long, start: Long = 0) {
         val random = RandomStream()
         val chunk = ByteArray(CHUNK)
-        var position = 0L
-        while (position < length) {
-            val n = minOf(CHUNK.toLong(), length - position).toInt()
+        var position = start
+        val end = start + length
+        while (position < end) {
+            val n = minOf(CHUNK.toLong(), end - position).toInt()
             random.fill(chunk, n)
             val buffer = ByteBuffer.wrap(chunk, 0, n)
             while (buffer.hasRemaining()) position += channel.write(buffer, position)
@@ -259,7 +308,7 @@ class DeepDeleter @Inject constructor(
             if (item.isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES,
             Environment.DIRECTORY_DCIM,
         )
-        for (root in storageRoots()) for (dir in dirs) add(File(root, "$dir/.thumbnails/${item.id}.jpg"))
+        for (root in Volumes.roots(context)) for (dir in dirs) add(File(root, "$dir/.thumbnails/${item.id}.jpg"))
     }.distinct()
 
     private fun legacyThumbTable(item: GalleryItem): Pair<Uri, String> =
@@ -268,12 +317,6 @@ class DeepDeleter @Inject constructor(
         } else {
             MediaStore.Images.Thumbnails.EXTERNAL_CONTENT_URI to MediaStore.Images.Thumbnails.IMAGE_ID
         }
-
-    /** Roots of all mounted shared-storage volumes (primary + SD cards). */
-    private fun storageRoots(): List<File> =
-        context.getExternalFilesDirs(null).filterNotNull().mapNotNull { dir ->
-            dir.absolutePath.substringBefore("/Android/", "").takeIf { it.isNotEmpty() }?.let(::File)
-        }.ifEmpty { listOf(Environment.getExternalStorageDirectory()) }
 
     private fun fileGone(w: Work): Boolean? = when (w.mode) {
         Mode.Path -> w.file?.let { !it.exists() }

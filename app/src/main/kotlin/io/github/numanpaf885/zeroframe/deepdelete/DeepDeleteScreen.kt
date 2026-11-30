@@ -89,7 +89,7 @@ fun DeepDeleteScreen(onClose: () -> Unit, vm: DeepDeleteViewModel = hiltViewMode
                     stringResource(R.string.deep_delete_running, state.done, state.total),
                     if (state.total > 0) state.done / state.total.toFloat() else null,
                 )
-                is DeepDeleteUi.Finished -> ReportList(state.reports, onDone = onClose)
+                is DeepDeleteUi.Finished -> DeepDeleteReportList(state.reports, onDone = onClose)
             }
         }
     }
@@ -182,8 +182,9 @@ private fun Review(
     }
 }
 
+/** Per-item deep delete report plus the reminder about copies the app can't reach. */
 @Composable
-private fun ReportList(reports: List<DeepDeleteReport>, onDone: () -> Unit) {
+fun DeepDeleteReportList(reports: List<DeepDeleteReport>, onDone: () -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(320.dp),
         contentPadding = PaddingValues(12.dp),
@@ -209,6 +210,7 @@ private fun ReportCard(r: DeepDeleteReport) {
             Step(stringResource(R.string.report_renamed), r.renamed, detail = if (r.renamed == null) stringResource(R.string.report_renamed_na) else null)
             Step(stringResource(R.string.report_deleted), r.deleted)
             Text(stringResource(R.string.report_thumbnails, r.thumbnailsRemoved), style = MaterialTheme.typography.bodyMedium)
+            if (r.embedded) Text(stringResource(R.string.report_embedded_note), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
-import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.numanpaf885.zeroframe.core.db.HashDao
 import io.github.numanpaf885.zeroframe.core.db.HashEntry
@@ -19,6 +18,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,25 +60,37 @@ class SimilarFinder @Inject constructor(
     suspend fun hashOf(item: GalleryItem): Long? {
         val key = item.uri.toString()
         dao.get(key, item.size, item.dateModifiedSec)?.let { return it }
-        val hash = computeHash(item.uri) ?: return null
+        val resolver = context.contentResolver
+        val hash = hashStream { resolver.openInputStream(item.uri) } ?: return null
         dao.put(HashEntry(key, item.size, item.dateModifiedSec, hash))
         return hash
     }
 
+    /** Hashes of every photo currently in the gallery (cached after the first run). */
+    suspend fun galleryHashes(onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }): List<Long> = withContext(Dispatchers.IO) {
+        val photos = repo.query(bucketId = null, newestFirst = true, limit = null, offset = 0).filter { !it.isVideo }
+        val done = AtomicInteger()
+        val gate = Semaphore(PARALLELISM)
+        coroutineScope {
+            photos.map { item ->
+                async { gate.withPermit { hashOf(item).also { onProgress(done.incrementAndGet(), photos.size) } } }
+            }.awaitAll().filterNotNull()
+        }
+    }
+
     /**
-     * Decodes a small bitmap straight from the file (in memory only) and hashes it. Deliberately not
+     * Decodes a small bitmap from [open] (in memory only) and hashes it. Deliberately not
      * ContentResolver.loadThumbnail(): that would make Android write a new thumbnail copy.
      */
-    private fun computeHash(uri: Uri): Long? = runCatching {
-        val resolver = context.contentResolver
+    fun hashStream(open: () -> InputStream?): Long? = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
         while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MIN_SIDE) sample *= 2
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        var bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
-        val rotation = resolver.openInputStream(uri)?.use { rotationDegrees(ExifInterface(it)) } ?: 0
+        var bitmap = open()?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val rotation = runCatching { open()?.use { rotationDegrees(ExifInterface(it)) } }.getOrNull() ?: 0
         if (rotation != 0) {
             val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(rotation.toFloat()) }, false)
             if (rotated !== bitmap) bitmap.recycle()
@@ -97,7 +109,7 @@ class SimilarFinder @Inject constructor(
             else -> 0
         }
 
-    private companion object {
+    internal companion object {
         const val PARALLELISM = 4
         const val MIN_SIDE = 64
     }

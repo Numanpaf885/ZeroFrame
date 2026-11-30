@@ -125,4 +125,46 @@
     <string name="reminder_trash">Empty the trash of other gallery apps.</string>
     <string name="reminder_cloud">Delete cloud copies (Google Photos and manufacturer clouds).</string>
     <string name="reminder_chat">Delete copies in chat apps (WhatsApp, Telegram, Signal…) and ask people you sent them to.</string>
+
+    <!-- Scanner -->
+    <string name="scan_intro">The scanner looks for leftover photos and videos in the places a recovery app without root can read: the system trash, thumbnail and cache folders, hidden folders, chat-app folders, files with a wrong extension and images embedded inside other files. If the scanner finds nothing, a no-root recovery app shouldn\'t find anything either.</string>
+    <string name="scan_android_data_note">Android 11 and later don\'t let any app read Android/data and Android/obb, so those folders are not scanned.</string>
+    <string name="scan_quick">Quick scan</string>
+    <string name="scan_quick_desc">Checks what Android\'s media index knows about, including its trash. Takes seconds.</string>
+    <string name="scan_full">Full scan</string>
+    <string name="scan_full_desc">Reads every readable folder on every storage volume and recognises media by its content. Can take several minutes.</string>
+    <string name="scan_full_needs_all_files">A full scan needs \"All files access\". Without it, only the quick scan is available.</string>
+    <string name="scan_full_needs_storage">A full scan needs the storage permission.</string>
+    <string name="scan_progress">Scanned %1$d · found %2$d</string>
+    <string name="scan_nothing_found">Nothing found.</string>
+    <string name="scan_again">Scan again</string>
+    <string name="scan_action_recover">Recover</string>
+    <string name="scan_action_ignore">Ignore</string>
+    <string name="scan_deep_delete_text">This can\'t be undone. Each file is overwritten with random data and deleted. Images embedded in other files are overwritten in place; the file that contains them is kept.</string>
+    <string name="scan_low_res_title">Low-resolution copies</string>
+    <string name="scan_low_res_text">Items recovered from thumbnails, caches or embedded images are usually small, low-resolution copies of the original photo. They are copied to Pictures/ZeroFrame/Recovered; the originals stay where they are.</string>
+    <string name="scan_recovered">Copied %1$d, restored from trash %2$d, failed %3$d.</string>
+    <plurals name="scan_ignored">
+        <item quantity="one">%d item will be ignored in future scans.</item>
+        <item quantity="other">%d items will be ignored in future scans.</item>
+    </plurals>
+    <plurals name="scan_found_total">
+        <item quantity="one">Found %d item</item>
+        <item quantity="other">Found %d items</item>
+    </plurals>
+    <string name="report_embedded_note">Embedded image: overwritten inside its container file, which was kept.</string>
+    <string name="cat_trash">Trash</string>
+    <string name="cat_trash_help">Items in the system trash, trashed files and recycle-bin folders.</string>
+    <string name="cat_thumbnails">Thumbnails &amp; caches</string>
+    <string name="cat_thumbnails_help">Small copies kept by Android or apps.</string>
+    <string name="cat_hidden">Hidden</string>
+    <string name="cat_hidden_help">Media in hidden folders or folders marked .nomedia.</string>
+    <string name="cat_app_media">App media</string>
+    <string name="cat_app_media_help">Media saved by chat and social apps.</string>
+    <string name="cat_disguised">Disguised</string>
+    <string name="cat_disguised_help">Photos and videos with a wrong or missing extension.</string>
+    <string name="cat_embedded">Embedded</string>
+    <string name="cat_embedded_help">JPEG images found inside other files.</string>
+    <string name="cat_orphans">Orphans</string>
+    <string name="cat_orphans_help">Thumbnails and cached images that match no photo in your gallery: likely remains of deleted photos.</string>
 </resources>

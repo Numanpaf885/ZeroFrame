@@ -33,9 +33,23 @@ interface HashDao {
     suspend fun forget(item: String)
 }
 
-@Database(entities = [HashEntry::class], version = 1, exportSchema = false)
+/** A scanner finding the user chose to ignore. */
+@Entity(tableName = "ignored")
+data class IgnoredFinding(@androidx.room.PrimaryKey val key: String)
+
+@Dao
+interface IgnoredDao {
+    @Query("SELECT `key` FROM ignored")
+    suspend fun all(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun add(items: List<IgnoredFinding>)
+}
+
+@Database(entities = [HashEntry::class, IgnoredFinding::class], version = 2, exportSchema = false)
 abstract class ZeroFrameDatabase : RoomDatabase() {
     abstract fun hashDao(): HashDao
+    abstract fun ignoredDao(): IgnoredDao
 }
 
 @Module
@@ -51,4 +65,7 @@ object DatabaseModule {
 
     @Provides
     fun hashDao(db: ZeroFrameDatabase): HashDao = db.hashDao()
+
+    @Provides
+    fun ignoredDao(db: ZeroFrameDatabase): IgnoredDao = db.ignoredDao()
 }
