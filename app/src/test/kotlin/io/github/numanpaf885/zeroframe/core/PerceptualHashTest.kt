@@ -5,24 +5,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Random
 import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlin.math.floor
 
 class PerceptualHashTest {
     private class Img(val w: Int, val h: Int, val px: IntArray)
 
-    /** A synthetic "photo": smooth gradients plus blobs, deterministic per seed. */
+    /** A synthetic "photo": a coarse random 7×7 grid, bilinearly upsampled. Deterministic per seed. */
     private fun photo(w: Int, h: Int, seed: Int): Img {
         val r = Random(seed.toLong())
-        val blobs = List(6) { Triple(r.nextDouble(), r.nextDouble(), r.nextDouble() * 0.3 + 0.1) }
-        val phase = r.nextDouble() * 6
+        val g = Array(7) { DoubleArray(7) { r.nextDouble() * 255 } }
         val px = IntArray(w * h) { i ->
-            val x = (i % w).toDouble() / w
-            val y = (i / w).toDouble() / h
-            var v = 128 + 60 * sin(phase + x * 5 + y * 3)
-            blobs.forEachIndexed { k, (bx, by, rad) ->
-                val d = (x - bx) * (x - bx) + (y - by) * (y - by)
-                if (d < rad * rad) v += if (k % 2 == 0) 70 else -70
-            }
+            val fx = (i % w).toDouble() / (w - 1) * 6
+            val fy = (i / w).toDouble() / (h - 1) * 6
+            val x0 = floor(fx).toInt().coerceIn(0, 5)
+            val y0 = floor(fy).toInt().coerceIn(0, 5)
+            val ax = fx - x0
+            val ay = fy - y0
+            val v = g[y0][x0] * (1 - ax) * (1 - ay) + g[y0][x0 + 1] * ax * (1 - ay) +
+                g[y0 + 1][x0] * (1 - ax) * ay + g[y0 + 1][x0 + 1] * ax * ay
             gray(v.roundToInt().coerceIn(0, 255))
         }
         return Img(w, h, px)

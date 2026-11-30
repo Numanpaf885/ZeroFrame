@@ -2,6 +2,7 @@ package io.github.numanpaf885.zeroframe.gallery.viewer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -97,11 +98,12 @@ fun ViewerScreen(onBack: () -> Unit, vm: GalleryViewModel = hiltViewModel()) {
                 )
             }
         },
-    ) { _ ->
+    ) { padding ->
+        // Full-bleed on purpose: media draws under the translucent bar.
         HorizontalPager(
             state = pager,
             key = items.itemKey { it.id },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
         ) { page ->
             val item = items[page]
             if (item == null) {
