@@ -86,18 +86,39 @@ class DeepDeleteTest {
         assertEquals(thumbsBefore.size, report.thumbnailsRemoved)
     }
 
+    /**
+     * Where Android keeps thumbnails varies: API <= 29 exposes them (legacy table, .thumbnails), some
+     * later releases keep them in MediaProvider's private storage. Whatever an app can reach must be
+     * removed and counted; and afterwards Android must not serve a thumbnail for the item any more.
+     */
     @Test
-    fun thumbnailOfTestImageIsFound() = runTest {
+    fun thumbnailsAreGoneAfterDeepDelete() = runTest {
         val created = TestMedia.createImage(context, "zf_deep_thumb.jpg", TestMedia.jpeg(640, 480))
         val item = repo.item(created.id)!!
         createThumbnail(created.id, item.uri)
-        val found = deleter.thumbnailFiles(item).filter { it.exists() }
-        assertTrue("no thumbnail found among ${deleter.thumbnailFiles(item)}", found.isNotEmpty())
+        val reachable = deleter.thumbnailFiles(item).filter { it.exists() }
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+            assertTrue("no thumbnail found among ${deleter.thumbnailFiles(item)}", reachable.isNotEmpty())
+        }
 
         val report = deleter.deepDelete(listOf(item), requestConsent = { false }).single()
-        assertEquals(found.size, report.thumbnailsRemoved)
-        found.forEach { assertFalse(it.exists()) }
+        assertTrue(report.deleted)
+        assertEquals(reachable.size, report.thumbnailsRemoved)
+        reachable.forEach { assertFalse("$it must be gone", it.exists()) }
+        assertFalse("Android still serves a thumbnail", thumbnailServed(created.id, item.uri))
     }
+
+    private fun thumbnailServed(id: Long, uri: android.net.Uri): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                context.contentResolver.loadThumbnail(uri, Size(96, 96), null)
+                true
+            } catch (e: java.io.IOException) {
+                false
+            }
+        } else {
+            MediaStore.Images.Thumbnails.getThumbnail(context.contentResolver, id, MediaStore.Images.Thumbnails.MINI_KIND, null) != null
+        }
 
     @Test
     fun uriMode_overwritesThroughContentUriThenDeletes() = runTest {
