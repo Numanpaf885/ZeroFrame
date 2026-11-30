@@ -8,7 +8,12 @@ plugins {
 
 android {
     namespace = "io.github.numanpaf885.zeroframe"
-    compileSdk = 37
+    // AndroidX Compose 1.13 requires the Android 17 minor SDK (37.1).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.numanpaf885.zeroframe"

@@ -15,7 +15,7 @@ mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, se
 
 | Item | Version |
 |------|---------|
-| compileSdk / targetSdk | 37 (Android 17, final API) · minSdk 24 |
+| compileSdk / targetSdk | 37.1 / 37 (Compose 1.13 needs the 37.1 minor SDK) · minSdk 24 |
 | Gradle | 9.9.3 |
 | AGP | 9.5.1 (built-in Kotlin, no kotlin-android plugin; needs Gradle ≥ 9.6, JDK 17) |
 | Kotlin (compose compiler plugin aligns KGP) | 2.4.21 |
