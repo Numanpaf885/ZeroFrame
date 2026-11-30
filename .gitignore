@@ -1,0 +1,23 @@
+# Gradle / build outputs
+.gradle/
+build/
+**/build/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Local config
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing material — NEVER commit
+*.jks
+*.keystore
+*.p12
+keystore.properties

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_gallery">Galería</string>
+    <string name="nav_scanner">Escáner</string>
+    <string name="nav_vault">Bóveda</string>
+    <string name="nav_wipe">Borrado</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="placeholder_coming_soon">Próximamente</string>
+</resources>

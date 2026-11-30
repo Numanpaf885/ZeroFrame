@@ -1,0 +1,101 @@
+package io.github.numanpaf885.zeroframe.core.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.github.numanpaf885.zeroframe.R
+import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
+import io.github.numanpaf885.zeroframe.scanner.ScannerScreen
+import io.github.numanpaf885.zeroframe.settings.SettingsScreen
+import io.github.numanpaf885.zeroframe.vault.VaultScreen
+import io.github.numanpaf885.zeroframe.wipe.WipeScreen
+
+enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    Gallery("gallery", R.string.nav_gallery, Icons.Filled.Home),
+    Scanner("scanner", R.string.nav_scanner, Icons.Filled.Search),
+    Vault("vault", R.string.nav_vault, Icons.Filled.Lock),
+    Wipe("wipe", R.string.nav_wipe, Icons.Filled.Build),
+    Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
+}
+
+/** App shell: bottom bar on compact widths, navigation rail on medium/expanded (tablets, foldables). */
+@Composable
+fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
+    val navController = rememberNavController()
+    val current = navController.currentBackStackEntryAsState().value?.destination?.route
+    val navigate = { dest: TopLevel -> navController.navigateTopLevel(dest.route) }
+
+    if (widthSizeClass == WindowWidthSizeClass.Compact) {
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    TopLevel.entries.forEach { dest ->
+                        NavigationBarItem(
+                            selected = current == dest.route,
+                            onClick = { navigate(dest) },
+                            icon = { Icon(dest.icon, contentDescription = null) },
+                            label = { Text(stringResource(dest.label)) },
+                        )
+                    }
+                }
+            },
+        ) { padding -> AppNavHost(navController, Modifier.padding(padding)) }
+    } else {
+        Row(Modifier.fillMaxSize()) {
+            NavigationRail {
+                TopLevel.entries.forEach { dest ->
+                    NavigationRailItem(
+                        selected = current == dest.route,
+                        onClick = { navigate(dest) },
+                        icon = { Icon(dest.icon, contentDescription = null) },
+                        label = { Text(stringResource(dest.label)) },
+                    )
+                }
+            }
+            Scaffold { padding -> AppNavHost(navController, Modifier.padding(padding)) }
+        }
+    }
+}
+
+private fun NavHostController.navigateTopLevel(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+@Composable
+private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
+    NavHost(navController, startDestination = TopLevel.Gallery.route, modifier = modifier) {
+        composable(TopLevel.Gallery.route) { GalleryScreen() }
+        composable(TopLevel.Scanner.route) { ScannerScreen() }
+        composable(TopLevel.Vault.route) { VaultScreen() }
+        composable(TopLevel.Wipe.route) { WipeScreen() }
+        composable(TopLevel.Settings.route) { SettingsScreen() }
+    }
+}

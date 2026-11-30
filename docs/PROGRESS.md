@@ -1,45 +1,47 @@
 # ZeroFrame — progress
 
-## Current status (2026-11-30)
+## Current status
 
-**Blocked before Milestone 0: toolchain incomplete.** Only SPEC.md, CLAUDE.md and this file exist.
-Nothing has been built yet; no build or test has been run.
+- **Branch:** `main` (direct pushes to main work from the cloud session).
+- **Milestone 0 in progress:** skeleton, version catalog, manifest, empty-screen navigation, ci.yml,
+  LICENSE and README stub are written; waiting for the first CI run.
+- Local builds are not possible in the cloud container (no Android SDK; `dl.google.com` is blocked),
+  so GitHub Actions is the only build/test environment.
 
-Toolchain check (cloud container, 4 CPUs, 15 GB RAM):
+## Versions chosen (checked 2026-11-30)
 
-| Tool | Status |
-|------|--------|
-| JDK | OK: OpenJDK 21.0.13 (`/usr/lib/jvm/java-21-openjdk-amd64`) |
-| Gradle (system) | /opt/gradle present; the project will use the Gradle wrapper anyway |
-| Android SDK | MISSING: no SDK installed; `dl.google.com` (SDK downloads) is blocked by the environment's network policy (403 from proxy). `maven.google.com` (AGP/AndroidX) is reachable. |
-| Emulator | NOT POSSIBLE here: no `/dev/kvm` and no vmx/svm CPU flags, so no hardware acceleration |
+Sources: developer.android.com release pages (AGP, AndroidX table, per-library pages, Compose BOM
+mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, services.gradle.org.
 
-## Versions chosen
-
-Not chosen yet. Look up at the start of Milestone 0 (Google Maven / official release notes):
-AGP, Gradle, Kotlin, Compose BOM, AndroidX libs, Hilt, Room, Coil 3, Media3, CameraX, biometric,
-tink-android, AboutLibraries, Robolectric.
-Known so far: latest stable platform per developer.android.com/tools/releases/platforms (checked
-2026-11-30) is Android 16, API 36 → compileSdk/targetSdk 36 unless a newer stable one is out by then.
+| Item | Version |
+|------|---------|
+| compileSdk / targetSdk | 37 (Android 17, final API) · minSdk 24 |
+| Gradle | 9.9.3 |
+| AGP | 9.5.1 (built-in Kotlin, no kotlin-android plugin; needs Gradle ≥ 9.6, JDK 17) |
+| Kotlin (compose compiler plugin aligns KGP) | 2.4.21 |
+| KSP | 2.3.14 |
+| Compose BOM | 2026.11.01 |
+| activity / core-ktx / lifecycle | 1.13.0 / 1.19.1 / 2.11.1 |
+| navigation / room / paging | 2.10.2 / 2.8.5 / 3.5.3 |
+| media3 / camerax / biometric | 1.11.1 / 1.7.0 / 1.1.0 (1.4.0 is only RC) |
+| androidx.hilt / Hilt (Dagger) | 1.4.0 / 2.60.1 |
+| Coil 3 / tink-android / AboutLibraries | 3.6.3 / 1.24.0 / 15.3.0 |
+| coroutines / JUnit / Robolectric | 1.11.0 / 4.13.2 / 4.18.1 |
+| androidx.test core/runner/rules / ext.junit | 1.7.0 / 1.3.0 |
+| GitHub Actions | checkout v7, setup-java v6, gradle/actions v6, upload-artifact v7, android-emulator-runner v2 (2.38.0) |
 
 ## Milestones
 
-- [ ] 0. Setup: SPEC/CLAUDE/PROGRESS (done), project skeleton, version catalog, manifest + permissions,
-      navigation with empty screens, ci.yml, LICENSE, README stub. Build green.
+- [ ] 0. Setup: SPEC/CLAUDE/PROGRESS, skeleton, version catalog, manifest + permissions, navigation with
+      empty screens, ci.yml, LICENSE, README stub. CI green + ZeroFrame-debug artifact.
 - [ ] 1. Gallery + permission matrix
 - [ ] 2. Deep delete + similar-copies finder + report
 - [ ] 3. Scanner
 - [ ] 4. Vault
 - [ ] 5. Free-space wipe
-- [ ] 6. Polish (es translations, adaptive, a11y, settings/about, R8 release, release.yml,
-      emulator matrix, READMEs, fastlane)
+- [ ] 6. Polish (es translations, adaptive, a11y, settings/about, R8 release, release.yml + signing
+      secrets, READMEs, fastlane)
 
 ## Exact next step
 
-1. Get a working Android SDK + emulator (user decision pending, see the options in the last session reply):
-   - cloud: allow `dl.google.com`, install cmdline-tools + `platform-tools`, `platforms;android-36`,
-     `build-tools;36.x` into the container; build/unit/lint/Robolectric here, emulator tests in GitHub
-     Actions (needs push permission), or
-   - local machine with Android Studio + emulator.
-2. Then Milestone 0: look up versions, create the Gradle wrapper + skeleton, run
-   `./gradlew assembleDebug testDebugUnitTest lintDebug`.
+Watch the first CI run on `main` (see CLAUDE.md for the `gh api` commands), fix until both jobs are green.
