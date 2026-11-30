@@ -1,20 +1,31 @@
 # ZeroFrame — progress
 
-## Current status
+## Current status (2026-11-30)
 
-- **Branches:** `main` holds Milestones 0–3 (commit 235d8ac). `claude/great-edison-p5mhwa` holds
-  everything (Milestones 0–6) and is where CI is iterated without cancelling main's runs; it
-  fast-forwards onto main once green.
-- **Build job (all milestones):** green on the session branch (run 46396002646): compile, unit tests
-  (vault crash recovery/rotation/tamper, wipe margin math, carving, magic bytes, dHash, CSPRNG),
-  lint, R8 release build, merged-manifest network check, ZeroFrame-debug artifact.
-- **Emulator jobs:** last failures were (a) Tink seekable channel `size()` before first read (vault,
-  all APIs), (b) API 29 thumbnail count, (c) API 30+ process killed by toggling the All files
-  access app-op inside tests. Fixed in 846e602; waiting for that run.
-- **Milestone 6 still to do after green:** signing keystore + `gh secret set` (or REST equivalent),
-  backup instructions, final summary; ask before tagging v0.1.0.
-- Local builds are not possible in the cloud container (no Android SDK; `dl.google.com` is blocked),
-  so GitHub Actions is the only build/test environment.
+**All milestones (0–6) are implemented.** `main` and `claude/great-edison-p5mhwa` point to the same
+commit. Last fully green run on this code: 46404059055 (commit 04e4a0e, identical tree), build job +
+emulator tests on API 24, 26, 29, 30, 33, 34 and 37.0 all green.
+
+What remains for the user:
+- Add the four signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) in the
+  GitHub web UI: the cloud session's proxy blocks the Actions-secrets API, so they could not be set
+  from here. The keystore was generated outside the repository and handed over in the chat.
+- Decide whether to tag v0.1.0 (release.yml then builds, signs and publishes the APK + SHA-256).
+  release.yml has not run yet (it needs the secrets and a tag).
+
+Known limitations (also in README "Limits"):
+- No app can guarantee erasure on flash storage (wear leveling, spare blocks); encryption + TRIM do that.
+- Without All files access (API 30+): deep delete asks consent per batch, can't rename, can't reach
+  `.thumbnails`; only the quick scan runs. Android/data and Android/obb are unreadable on API 30+.
+- From Android 10, MediaProvider writes/invalidates thumbnails asynchronously and some releases keep
+  them in private storage, so "Thumbnails removed (n)" counts the copies the app could see; tests
+  verify that no reachable copy remains and that Android no longer serves a thumbnail.
+- The vault is protected by the screen lock (BiometricPrompt + device credential); the Keystore key is
+  not bound to user authentication (would make CI emulators without a lock screen unusable).
+- Vault import goes through ZeroFrame's own gallery (so the originals can be deep-deleted after).
+- Camera and biometric UI flows are not covered by instrumented tests (CI emulators have no camera
+  and no lock screen); vault crypto, deep delete, scanner and wipe engines are.
+- release.yml is untested until the secrets exist and a v* tag is pushed.
 
 ## Versions chosen (checked 2026-11-30)
 
@@ -40,15 +51,14 @@ mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, se
 
 ## Milestones
 
-- [ ] 0. Setup: SPEC/CLAUDE/PROGRESS, skeleton, version catalog, manifest + permissions, navigation with
-      empty screens, ci.yml, LICENSE, README stub. CI green + ZeroFrame-debug artifact.
-- [ ] 1. Gallery + permission matrix
-- [ ] 2. Deep delete + similar-copies finder + report
-- [ ] 3. Scanner
-- [ ] 4. Vault
-- [ ] 5. Free-space wipe
-- [ ] 6. Polish (es translations, adaptive, a11y, settings/about, R8 release, release.yml + signing
-      secrets, READMEs, fastlane)
+- [x] 0. Setup (skeleton, catalog, manifest, navigation, ci.yml, LICENSE, README)
+- [x] 1. Gallery + permission matrix
+- [x] 2. Deep delete + similar-copies finder + report
+- [x] 3. Scanner
+- [x] 4. Vault
+- [x] 5. Free-space wipe
+- [x] 6. Polish: Spanish, adaptive layouts, a11y labels/48 dp targets, settings/about, R8 release build,
+      release.yml, READMEs, fastlane. Signing secrets: keystore generated, secrets to be added by the user.
 
 ## Notes / decisions
 
@@ -62,7 +72,5 @@ mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, se
 
 ## Exact next step
 
-1. Get run for 846e602 (session branch) fully green; fix and push to the session branch as needed.
-2. Push the green commit to `main` (`git push origin HEAD:main`), confirm both CI jobs green there.
-3. Signing: generate the keystore outside the repo, set KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
-   KEY_ALIAS / KEY_PASSWORD, print backup instructions; final summary; ask before tagging v0.1.0.
+1. User adds the four repository secrets (see README "Release builds").
+2. With the user's OK: `git tag v0.1.0 && git push origin v0.1.0`, then watch release.yml.
