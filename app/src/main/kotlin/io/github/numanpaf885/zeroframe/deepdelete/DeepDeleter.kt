@@ -76,7 +76,7 @@ class DeepDeleter @Inject constructor(
         var skip: SkipReason? = null
         var renamed: Boolean? = null
         var deleted = false
-        var thumbs = 0
+        var thumbFiles: List<File> = emptyList()
     }
 
     suspend fun deepDelete(
@@ -131,7 +131,7 @@ class DeepDeleter @Inject constructor(
         // 2. Thumbnails first (while their rows still point at them), then the file and its row.
         val needsDelete = mutableListOf<Work>()
         work.forEachIndexed { index, w ->
-            w.thumbs = removeThumbnails(w.item)
+            w.thumbFiles = removeThumbnails(w.item)
             if (w.mode == Mode.Path && w.file != null) {
                 val target = renameRandom(w.file!!)
                 w.renamed = target != w.file
@@ -169,7 +169,8 @@ class DeepDeleter @Inject constructor(
                 deleted = w.deleted && rowGone,
                 rowGone = rowGone,
                 fileGone = fileGone(w),
-                thumbnailsRemoved = w.thumbs,
+                // Copies that existed before and are gone now (ours, or Android's own cache cleanup).
+                thumbnailsRemoved = w.thumbFiles.count { !it.exists() },
             )
         }
     }
@@ -278,20 +279,19 @@ class DeepDeleter @Inject constructor(
     /**
      * Thumbnail copies: MediaStore thumbnail rows (API ≤ 29 expose them) and the matching files in
      * `.thumbnails` folders (MediaProvider keeps `<id>.jpg` there). Each file found is overwritten
-     * like the original when writable, then deleted. Returns how many were removed.
+     * like the original when writable, then deleted. Returns the thumbnail files that existed.
      */
-    private fun removeThumbnails(item: GalleryItem): Int {
-        var removed = 0
-        for (file in thumbnailFiles(item)) {
-            if (!file.exists()) continue
+    private fun removeThumbnails(item: GalleryItem): List<File> {
+        val existing = thumbnailFiles(item).filter { it.exists() }
+        for (file in existing) {
             if (file.canWrite()) runCatching { RandomAccessFile(file, "rw").use { overwrite(it.channel, it.length()); it.channel.truncate(0) } }
-            if (file.delete()) removed++
+            file.delete()
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             val (uri, column) = legacyThumbTable(item)
             runCatching { resolver.delete(uri, "$column = ?", arrayOf(item.id.toString())) }
         }
-        return removed
+        return existing
     }
 
     /** All places a thumbnail of [item] may live. Internal for tests. */

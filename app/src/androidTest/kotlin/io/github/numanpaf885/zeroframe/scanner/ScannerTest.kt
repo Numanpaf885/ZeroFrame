@@ -47,7 +47,6 @@ class ScannerTest {
 
     @Before
     fun setUp() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE allow")
         dir.deleteRecursively()
         TestMedia.cleanUp(context)
     }
@@ -56,7 +55,6 @@ class ScannerTest {
     fun tearDown() {
         dir.deleteRecursively()
         TestMedia.cleanUp(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE default")
         db.close()
     }
 

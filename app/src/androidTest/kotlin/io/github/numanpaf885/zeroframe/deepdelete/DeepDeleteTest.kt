@@ -27,7 +27,10 @@ import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.io.File
 
-/** Runs only against images this test creates in Pictures/ZeroFrameTest. */
+/**
+ * Runs only against images this test creates in Pictures/ZeroFrameTest. On API 30+ CI grants
+ * "All files access" before the run (toggling it during a test kills the app process).
+ */
 @RunWith(AndroidJUnit4::class)
 class DeepDeleteTest {
     @get:Rule
@@ -44,14 +47,12 @@ class DeepDeleteTest {
     @Before
     fun setUp() {
         TestMedia.cleanUp(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE allow")
     }
 
     @After
     fun tearDown() {
         deleter.testHook = null
         TestMedia.cleanUp(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE default")
         db.close()
     }
 

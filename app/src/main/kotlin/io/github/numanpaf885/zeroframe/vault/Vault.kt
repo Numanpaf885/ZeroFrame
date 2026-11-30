@@ -124,7 +124,7 @@ class Vault @Inject constructor(@ApplicationContext private val context: Context
             val channel = store.openSeekable(entry)
             val retriever = MediaMetadataRetriever()
             try {
-                retriever.setDataSource(ChannelMediaDataSource(channel))
+                retriever.setDataSource(ChannelMediaDataSource(channel, entry.size))
                 retriever.getFrameAtTime(0)?.let { frame ->
                     val scale = THUMB_PX.toFloat() / minOf(frame.width, frame.height)
                     if (scale < 1f) Bitmap.createScaledBitmap(frame, (frame.width * scale).toInt(), (frame.height * scale).toInt(), true) else frame
@@ -142,15 +142,15 @@ class Vault @Inject constructor(@ApplicationContext private val context: Context
 }
 
 /** Feeds MediaMetadataRetriever from a decrypting channel (memory only). */
-private class ChannelMediaDataSource(private val channel: SeekableByteChannel) : MediaDataSource() {
+private class ChannelMediaDataSource(private val channel: SeekableByteChannel, private val size: Long) : MediaDataSource() {
     override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int = synchronized(channel) {
-        if (position >= channel.size()) return -1
+        if (position >= size) return -1
         channel.position(position)
         val n = channel.read(ByteBuffer.wrap(buffer, offset, size))
         if (n <= 0) -1 else n
     }
 
-    override fun getSize(): Long = channel.size()
+    override fun getSize(): Long = size
 
     override fun close() = channel.close()
 }

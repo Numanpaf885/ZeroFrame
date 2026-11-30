@@ -52,8 +52,8 @@ class VaultKeystoreTest {
         assertEquals(entry.id, e.id)
         assertTrue(reopened.readAll(e).contentEquals(photo))
         // Seekable decryption (used for video playback) returns the same bytes from any offset.
+        assertEquals(photo.size.toLong(), e.size)
         reopened.openSeekable(e).use { ch ->
-            assertEquals(photo.size.toLong(), ch.size())
             ch.position(1_234_567)
             val buf = java.nio.ByteBuffer.allocate(4096)
             ch.read(buf)

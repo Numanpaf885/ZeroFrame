@@ -23,7 +23,8 @@ class DecryptingDataSource(private val vault: Vault, private val entry: VaultEnt
         val ch = vault.openSeekable(entry)
         channel = ch
         ch.position(dataSpec.position)
-        remaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) dataSpec.length else ch.size() - dataSpec.position
+        // Tink's channel can't report its size before the first read; the index knows the plaintext size.
+        remaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) dataSpec.length else entry.size - dataSpec.position
         opened = true
         transferStarted(dataSpec)
         return remaining
