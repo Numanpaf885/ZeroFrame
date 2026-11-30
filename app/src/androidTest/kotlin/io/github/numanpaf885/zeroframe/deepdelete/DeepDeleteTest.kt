@@ -82,8 +82,7 @@ class DeepDeleteTest {
         assertEquals(true, report.fileGone)
         assertNull("MediaStore row must be gone", repo.item(created.id))
         assertFalse("file must be gone", File(item.path!!).exists())
-        deleter.thumbnailFiles(item).forEach { assertFalse("thumbnail $it must be gone", it.exists()) }
-        assertEquals(thumbsBefore.size, report.thumbnailsRemoved)
+        assertThumbnailsGone(item, thumbsBefore, report)
     }
 
     /**
@@ -104,9 +103,19 @@ class DeepDeleteTest {
 
         val report = deleter.deepDelete(listOf(item), requestConsent = { false }).single()
         assertTrue(report.deleted)
-        assertEquals(reachable.size, report.thumbnailsRemoved)
-        reachable.forEach { assertFalse("$it must be gone", it.exists()) }
+        assertThumbnailsGone(item, reachable, report)
         assertFalse("Android still serves a thumbnail", thumbnailServed(created.id, item.uri))
+    }
+
+    /**
+     * No reachable thumbnail copy may survive. The exact count is checked where Android writes its
+     * thumbnails synchronously (API <= 28); from Android 10 MediaProvider writes and invalidates its
+     * cache asynchronously, so the copies the test saw and the ones the deleter saw can differ.
+     */
+    private fun assertThumbnailsGone(item: io.github.numanpaf885.zeroframe.gallery.data.GalleryItem, before: List<File>, report: DeepDeleteReport) {
+        val leftover = (deleter.thumbnailFiles(item) + before).distinct().filter { it.exists() }
+        assertTrue("thumbnail copies left: $leftover (before: $before, reported removed: ${report.thumbnailsRemoved})", leftover.isEmpty())
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) assertEquals(before.size, report.thumbnailsRemoved)
     }
 
     private fun thumbnailServed(id: Long, uri: android.net.Uri): Boolean =

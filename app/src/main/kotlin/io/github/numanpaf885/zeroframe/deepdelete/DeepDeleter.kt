@@ -133,7 +133,8 @@ class DeepDeleter @Inject constructor(
         // 2. Thumbnails first (while their rows still point at them), then the file and its row.
         val needsDelete = mutableListOf<Work>()
         work.forEachIndexed { index, w ->
-            removeThumbnails(w.item)
+            // MediaProvider writes its cache asynchronously: also count copies that appeared since the start.
+            w.thumbFiles = (w.thumbFiles + removeThumbnails(w.item)).distinct()
             if (w.mode == Mode.Path && w.file != null) {
                 val target = renameRandom(w.file!!)
                 w.renamed = target != w.file
@@ -281,9 +282,9 @@ class DeepDeleter @Inject constructor(
     /**
      * Thumbnail copies: MediaStore thumbnail rows (API ≤ 29 expose them) and the matching files in
      * `.thumbnails` folders (MediaProvider keeps `<id>.jpg` there). Each file found is overwritten
-     * like the original when writable, then deleted.
+     * like the original when writable, then deleted. Returns the copies that existed at this point.
      */
-    private fun removeThumbnails(item: GalleryItem) {
+    private fun removeThumbnails(item: GalleryItem): List<File> {
         val existing = thumbnailFiles(item).filter { it.exists() }
         for (file in existing) {
             if (file.canWrite()) runCatching { RandomAccessFile(file, "rw").use { overwrite(it.channel, it.length()); it.channel.truncate(0) } }
@@ -293,6 +294,7 @@ class DeepDeleter @Inject constructor(
             val (uri, column) = legacyThumbTable(item)
             runCatching { resolver.delete(uri, "$column = ?", arrayOf(item.id.toString())) }
         }
+        return existing
     }
 
     /** All places a thumbnail of [item] may live. Internal for tests. */
