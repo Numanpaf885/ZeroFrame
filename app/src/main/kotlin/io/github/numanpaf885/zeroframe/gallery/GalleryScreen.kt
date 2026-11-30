@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -174,7 +175,7 @@ fun GalleryScreen(
 /** Launches system consent dialogs for deletes and shows the outcome as a snackbar. */
 @Composable
 fun DeleteEffects(vm: GalleryViewModel, snackbar: SnackbarHostState, onImported: () -> Unit = {}) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val consent by vm.consent.collectAsStateWithLifecycle()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         vm.onConsentResult(it.resultCode == Activity.RESULT_OK)
@@ -184,7 +185,7 @@ fun DeleteEffects(vm: GalleryViewModel, snackbar: SnackbarHostState, onImported:
     }
     LaunchedEffect(vm) {
         vm.events.collect { event ->
-            val res = context.resources
+            val res = resources
             val text = when (event) {
                 is GalleryEvent.Trashed -> res.getQuantityString(R.plurals.trash_done, event.count, event.count)
                 is GalleryEvent.Imported -> {

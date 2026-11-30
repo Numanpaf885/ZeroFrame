@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -80,7 +81,7 @@ fun VaultScreen(
     val entries by vm.entries.collectAsStateWithLifecycle()
     val selection by vm.selection.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var confirmDelete by remember { mutableStateOf(false) }
     var destroyStep by remember { mutableStateOf(0) }
     var menu by remember { mutableStateOf(false) }
@@ -93,7 +94,7 @@ fun VaultScreen(
                 VaultEvent.Saved -> R.string.camera_saved
                 VaultEvent.CaptureFailed -> R.string.camera_failed
             }
-            snackbar.showSnackbar(context.getString(text))
+            snackbar.showSnackbar(resources.getString(text))
         }
     }
     BackHandler(enabled = selection.isNotEmpty()) { vm.clearSelection() }

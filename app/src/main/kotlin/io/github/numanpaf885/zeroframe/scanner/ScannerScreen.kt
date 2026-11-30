@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -72,7 +73,7 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
     val selection by vm.selection.collectAsStateWithLifecycle()
     val consent by vm.consent.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmRecoverLowRes by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
@@ -81,7 +82,7 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
     LaunchedEffect(consent) { consent?.let { launcher.launch(IntentSenderRequest.Builder(it).build()) } }
     LaunchedEffect(vm) {
         vm.events.collect { e ->
-            val res = context.resources
+            val res = resources
             snackbar.showSnackbar(
                 when (e) {
                     is ScanEvent.Recovered -> res.getString(R.string.scan_recovered, e.copied, e.restored, e.failed)
