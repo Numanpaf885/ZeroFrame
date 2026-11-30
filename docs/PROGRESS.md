@@ -2,17 +2,17 @@
 
 ## Current status
 
-- **Branch:** `main` (direct pushes to main work from the cloud session).
-- **CI facts learned:** Android 17 SDK packages are named `platforms;android-37.0/37.1/37.2` and the
-  emulator image is requested with `api-level: '37.0'`; compileSdk is 37.2. Artifacts can't be
-  downloaded from the cloud container (blob storage blocked), so `.github/scripts/connected-tests.sh`
-  prints failed instrumented tests into the job log; read it with `gh api .../actions/jobs/<id>/logs`.
-- **Milestone 0 + 1:** build job green; emulators green on API 24, 26, 29, 30, 33, 34 (run 46390127131).
-- **Milestone 2 (deep delete):** pushed. API 24/26 green; API 29/30/33/34 failed in run 46391264122
-  (details weren't printed then) — being re-run with failure printing in run 46392380049.
-- **Milestone 3 (scanner):** pushed in run 46392380049 (build job green).
-- **Milestone 4 (vault), 5 (wipe), 6 (settings/about, release.yml, license texts):** written locally,
-  not pushed yet. Docs (READMEs, SECURITY, CONTRIBUTING, issue form, fastlane) delegated to a worker.
+- **Branches:** `main` holds Milestones 0–3 (commit 235d8ac). `claude/great-edison-p5mhwa` holds
+  everything (Milestones 0–6) and is where CI is iterated without cancelling main's runs; it
+  fast-forwards onto main once green.
+- **Build job (all milestones):** green on the session branch (run 46396002646): compile, unit tests
+  (vault crash recovery/rotation/tamper, wipe margin math, carving, magic bytes, dHash, CSPRNG),
+  lint, R8 release build, merged-manifest network check, ZeroFrame-debug artifact.
+- **Emulator jobs:** last failures were (a) Tink seekable channel `size()` before first read (vault,
+  all APIs), (b) API 29 thumbnail count, (c) API 30+ process killed by toggling the All files
+  access app-op inside tests. Fixed in 846e602; waiting for that run.
+- **Milestone 6 still to do after green:** signing keystore + `gh secret set` (or REST equivalent),
+  backup instructions, final summary; ask before tagging v0.1.0.
 - Local builds are not possible in the cloud container (no Android SDK; `dl.google.com` is blocked),
   so GitHub Actions is the only build/test environment.
 
@@ -62,8 +62,7 @@ mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, se
 
 ## Exact next step
 
-1. Read the failures of run 46392380049 (API 29+), fix deep delete / scanner tests until all emulator
-   jobs are green.
-2. Push Milestones 4–6 (vault, wipe, settings, release.yml, docs) and iterate until green.
-3. Milestone 6 signing: generate the release keystore outside the repo, `gh secret set` the four
-   secrets, print the backup instructions; then ask the user before tagging v0.1.0.
+1. Get run for 846e602 (session branch) fully green; fix and push to the session branch as needed.
+2. Push the green commit to `main` (`git push origin HEAD:main`), confirm both CI jobs green there.
+3. Signing: generate the keystore outside the repo, set KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
+   KEY_ALIAS / KEY_PASSWORD, print backup instructions; final summary; ask before tagging v0.1.0.

@@ -24,6 +24,12 @@ gh api repos/Numanpaf885/ZeroFrame/actions/runs/<run-id>/jobs --jq '.jobs[] | {i
 gh api repos/Numanpaf885/ZeroFrame/actions/jobs/<job-id>/logs > /tmp/job.log   # then grep for "e: ", "FAILED", "error:"
 ```
 
+Instrumented tests run through `.github/scripts/connected-tests.sh`: it installs the APKs, grants
+"All files access" with `appops` (changing that app-op kills the app process, so tests must never
+toggle it), runs `connectedDebugAndroidTest` and prints failed test cases into the job log (artifacts
+can't be downloaded from the cloud container). Android 17's emulator is `api-level: '37.0'`.
+Pushes to another branch run CI in their own concurrency group (useful to test without cancelling main).
+
 On a machine with full gh access the brief's commands also work: `gh run watch <id> --exit-status`,
 `gh run view <id> --log-failed`. A milestone is done only when both jobs are green on its latest commit.
 Never claim a build or test passed without seeing the result.
