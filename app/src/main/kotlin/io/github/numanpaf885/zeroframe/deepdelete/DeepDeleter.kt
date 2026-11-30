@@ -85,7 +85,9 @@ class DeepDeleter @Inject constructor(
         preferPath: Boolean = true,
         onProgress: (done: Int) -> Unit = {},
     ): List<DeepDeleteReport> = withContext(Dispatchers.IO) {
-        val work = items.map { Work(it) }
+        // Thumbnail copies are recorded before anything is touched: overwriting the original can make
+        // Android drop its own cached thumbnail by itself, and that copy still counts as removed.
+        val work = items.map { Work(it).apply { thumbFiles = thumbnailFiles(it).filter(File::exists) } }
 
         // 1. Overwrite. Items whose URI needs the user's consent are batched (one dialog on API 30+).
         val needsConsent = mutableListOf<Work>()
@@ -131,7 +133,7 @@ class DeepDeleter @Inject constructor(
         // 2. Thumbnails first (while their rows still point at them), then the file and its row.
         val needsDelete = mutableListOf<Work>()
         work.forEachIndexed { index, w ->
-            w.thumbFiles = removeThumbnails(w.item)
+            removeThumbnails(w.item)
             if (w.mode == Mode.Path && w.file != null) {
                 val target = renameRandom(w.file!!)
                 w.renamed = target != w.file
@@ -279,9 +281,9 @@ class DeepDeleter @Inject constructor(
     /**
      * Thumbnail copies: MediaStore thumbnail rows (API ≤ 29 expose them) and the matching files in
      * `.thumbnails` folders (MediaProvider keeps `<id>.jpg` there). Each file found is overwritten
-     * like the original when writable, then deleted. Returns the thumbnail files that existed.
+     * like the original when writable, then deleted.
      */
-    private fun removeThumbnails(item: GalleryItem): List<File> {
+    private fun removeThumbnails(item: GalleryItem) {
         val existing = thumbnailFiles(item).filter { it.exists() }
         for (file in existing) {
             if (file.canWrite()) runCatching { RandomAccessFile(file, "rw").use { overwrite(it.channel, it.length()); it.channel.truncate(0) } }
@@ -291,7 +293,6 @@ class DeepDeleter @Inject constructor(
             val (uri, column) = legacyThumbTable(item)
             runCatching { resolver.delete(uri, "$column = ?", arrayOf(item.id.toString())) }
         }
-        return existing
     }
 
     /** All places a thumbnail of [item] may live. Internal for tests. */
