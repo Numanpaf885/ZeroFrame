@@ -2,23 +2,34 @@
 
 Open-source (GPL-3.0-or-later) privacy gallery for Android: deep delete, leftover-photo scanner,
 crypto-shredding vault, free-space wipe. Full brief: `docs/SPEC.md` (source of truth).
-Status and the exact next step: `docs/PROGRESS.md` (read it first, keep it updated).
+Status, current branch and the exact next step: `docs/PROGRESS.md` (read it first, keep it updated).
 
-- Package / applicationId: `io.github.numanpaf885.zeroframe`
+- Repo: github.com/Numanpaf885/ZeroFrame (public). Package / applicationId: `io.github.numanpaf885.zeroframe`
 - Recovered files go to `Pictures/ZeroFrame/Recovered` (via MediaStore)
-- minSdk 24, compileSdk/targetSdk = latest stable API (see PROGRESS.md for the chosen value)
+- minSdk 24, compileSdk/targetSdk = latest stable API (value in PROGRESS.md)
 
-## Commands
+## Build / verify workflow (GitHub Actions is the source of truth)
+
+There is no local Android SDK in the cloud container (`dl.google.com` is blocked there), so every
+build and test runs in `.github/workflows/ci.yml`:
+- job `build`: `./gradlew assembleDebug testDebugUnitTest lintDebug`, uploads artifact `ZeroFrame-debug`
+- job `emulator-tests` (needs build): `connectedDebugAndroidTest` on API 24, 26, 29, 30, 33, 34, latest
+
+Loop after each meaningful chunk: commit → push → watch the run → on failure read the failed log → fix → push.
+In the cloud container only `gh api` (REST) works, so instead of `gh run watch` / `gh run view`:
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug        # after every milestone, must be green
-./gradlew connectedDebugAndroidTest                         # EMULATOR ONLY, never a physical device
-./gradlew assembleRelease                                   # R8-minified release build
-./gradlew :app:processDebugMainManifest                     # then check the merged manifest:
-grep -rE 'permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)' app/build/intermediates --include=AndroidManifest.xml   # must print nothing
+gh api "repos/Numanpaf885/ZeroFrame/actions/runs?head_sha=$(git rev-parse HEAD)" --jq '.workflow_runs[] | {id,status,conclusion,html_url}'
+gh api repos/Numanpaf885/ZeroFrame/actions/runs/<run-id>/jobs --jq '.jobs[] | {id,name,status,conclusion}'
+gh api repos/Numanpaf885/ZeroFrame/actions/jobs/<job-id>/logs > /tmp/job.log   # then grep for "e: ", "FAILED", "error:"
 ```
 
-Never claim a build or test passed without running it and seeing the result.
+On a machine with full gh access the brief's commands also work: `gh run watch <id> --exit-status`,
+`gh run view <id> --log-failed`. A milestone is done only when both jobs are green on its latest commit.
+Never claim a build or test passed without seeing the result.
+
+Merged-manifest network check (runs in CI after assembleDebug, must print nothing):
+`grep -rE 'permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|CHANGE_NETWORK_STATE)' app/build/intermediates --include=AndroidManifest.xml`
 
 ## Architecture
 
@@ -42,22 +53,24 @@ Tests: JUnit, Robolectric, AndroidX Test, Compose UI test. One universal APK, no
   files the user didn't select (except the app's own temp/fill files).
 - Honest claims only: never "100% unrecoverable" / "military grade"; report exactly which steps succeeded.
 - All strings in resources, English (`values`) + Spanish (`values-es`).
-- Latest stable AGP/Gradle/Kotlin/Compose BOM/AndroidX — look them up (Google Maven, release notes), never guess.
+- Latest stable AGP/Gradle/Kotlin/Compose BOM/AndroidX — look them up, never guess.
   Check official Android docs when unsure how an API behaves on a given level.
 - No root features. No OEM-specific paths or hacks. Every feature degrades gracefully without a permission.
-- Deep delete, scanner actions and free-space wipe run ONLY on emulators against test-created files.
+- Deep delete, scanner actions and free-space wipe run ONLY on CI emulators against test-created files.
+- Never commit a keystore, passwords or secrets.
 
 ## Stop and ask the user before
 
-- creating a remote repo or pushing anything
 - adding a dependency, permission or feature not in SPEC; changing minSdk, license or any "Context" decision
 - deleting or modifying anything outside the project folder
+- force-pushing, rewriting history, deleting branches, changing repo visibility or deleting the repo
+- creating the first release tag (v0.1.0)
 
-## Workflow
+## Session rules
 
-After each milestone: run the commands above (+ connectedDebugAndroidTest on an emulator), fix until
-green, update `docs/PROGRESS.md`, commit (one commit per milestone), print
-"✅ Milestone N — <what works>" with commands run and results, then continue.
-Same failure surviving 3 genuinely different fixes → stop and report. Context running low → finish the
-step, write the exact next step in PROGRESS.md, and tell the user to start a new session with:
-"Read CLAUDE.md, docs/SPEC.md and docs/PROGRESS.md, then continue."
+- Push to `main` if allowed; otherwise use one branch for the whole session and open a PR into main at the end.
+- After each milestone: both CI jobs green, PROGRESS.md updated, print "✅ Milestone N — <what works>"
+  with the run URL and results, then continue.
+- Same CI failure surviving 3 genuinely different fixes → stop and report.
+- Context running low → push, write the exact next step and branch in PROGRESS.md, and tell the user:
+  "Read CLAUDE.md, docs/SPEC.md and docs/PROGRESS.md in github.com/Numanpaf885/ZeroFrame, then continue."

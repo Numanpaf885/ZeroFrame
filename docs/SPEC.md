@@ -1,11 +1,12 @@
 # Build ZeroFrame: open-source privacy gallery for Android (deep delete, leftover-photo scanner, encrypted vault)
 
 ## Before you start
-- First save this entire brief verbatim to docs/SPEC.md. Create CLAUDE.md (build/test commands, architecture, the hard rules below) and docs/PROGRESS.md (milestone checklist, versions chosen, current status, exact next step). Keep PROGRESS.md updated; future sessions resume from it.
-- Check that a JDK, the Android SDK and an emulator are available. If any is missing, tell me exactly what to install and stop. Never claim a build or test passed without running it.
+- Repo: github.com/Numanpaf885/ZeroFrame (public). If this folder isn't already a clone of it, create it with `gh repo create Numanpaf885/ZeroFrame --public` and push.
+- Builds and tests run on GitHub Actions; I have no Android Studio on my PC. Check that git and gh (GitHub CLI) are installed and logged in (`gh auth status`). If not, give me the exact steps and stop. If a JDK + Android SDK happen to exist locally, you may also build locally for faster feedback, but GitHub Actions results are the source of truth. Never claim a build or test passed without seeing the result.
+- First save this entire brief verbatim to docs/SPEC.md. Create CLAUDE.md (build/verify workflow, architecture, the hard rules below) and docs/PROGRESS.md (milestone checklist, versions chosen, current status, current branch, exact next step). Keep PROGRESS.md updated; future sessions resume from it.
 
 ## Objective
-Build a complete, public, open-source Android app in Kotlin: a gallery with (1) Deep delete, (2) a Scanner that finds recoverable leftover photos/videos and lets the user Recover or Deep delete them, (3) an encrypted Vault based on crypto-shredding, and (4) a Free-space wipe. It MUST run on every Android device from Android 7.0 (API 24) to the latest release: phones, tablets, foldables, any manufacturer skin (Xiaomi/HyperOS, Samsung One UI, Pixel, etc.).
+Build a complete, public, open-source Android app in Kotlin named ZeroFrame: a gallery with (1) Deep delete, (2) a Scanner that finds recoverable leftover photos/videos and lets the user Recover or Deep delete them, (3) an encrypted Vault based on crypto-shredding, and (4) a Free-space wipe. It MUST run on every Android device from Android 7.0 (API 24) to the latest release: phones, tablets, foldables, any manufacturer skin (Xiaomi/HyperOS, Samsung One UI, Pixel, etc.).
 
 ## Context: design decisions already made (do not change without asking)
 - Phone storage is flash memory: overwriting a file in place does NOT guarantee the old physical cells are overwritten (wear leveling, over-provisioning). Android encrypts all user storage and TRIM erases deleted blocks over time, so on modern phones deleted photos survive mainly as COPIES: trash folders, thumbnail caches, hidden/app folders, chat-app media, cloud backups. The app targets those copies.
@@ -23,8 +24,17 @@ Build a complete, public, open-source Android app in Kotlin: a gallery with (1) 
 - When unsure how an Android API behaves on a given API level, check the official Android documentation before implementing.
 - Build only what this brief lists. Ask before adding features, dependencies or permissions not listed here.
 
+## How to build and verify (GitHub Actions)
+- .github/workflows/ci.yml, triggered on push to any branch, pull requests and workflow_dispatch, with two jobs:
+  - build: assembleDebug, testDebugUnitTest, lintDebug; upload the debug APK as an artifact named ZeroFrame-debug.
+  - emulator-tests (after build): connectedDebugAndroidTest on emulators API 24, 26, 29, 30, 33, 34 and latest (reactivecircus/android-emulator-runner).
+  - Use gradle/actions/setup-gradle caching to keep runs fast.
+- Loop: after each meaningful chunk of work (not every tiny edit) commit, push, run `gh run watch <run-id> --exit-status`; on failure read `gh run view <run-id> --log-failed`, fix, push again.
+- A milestone counts as done only when both jobs are green on its latest commit.
+- Push to main. If your environment only allows pushing to a separate branch, use one branch for the whole session, open a pull request into main at the end of the session, and tell me to merge it.
+
 ## Stack
-Kotlin, Jetpack Compose + Material 3 (dynamic color on 12+, light/dark), Navigation Compose, adaptive layouts (window size classes), edge-to-edge, coroutines/Flow, Hilt, Room, Paging 3, Coil 3 (compose + video modules only, NO network module), Media3 ExoPlayer, CameraX, androidx.biometric, tink-android, AboutLibraries. Tests: JUnit, Robolectric, AndroidX Test, Compose UI test. Gradle Kotlin DSL + version catalog. Single :app module, packages by feature: core, gallery, deepdelete, scanner, vault, wipe, settings. minSdk 24. One universal APK (no native code).
+Kotlin, Jetpack Compose + Material 3 (dynamic color on 12+, light/dark), Navigation Compose, adaptive layouts (window size classes), edge-to-edge, coroutines/Flow, Hilt, Room, Paging 3, Coil 3 (compose + video modules only, NO network module), Media3 ExoPlayer, CameraX, androidx.biometric, tink-android, AboutLibraries. Tests: JUnit, Robolectric, AndroidX Test, Compose UI test. Gradle Kotlin DSL + version catalog. Single :app module, packages by feature: core, gallery, deepdelete, scanner, vault, wipe, settings. Package name: io.github.numanpaf885.zeroframe. minSdk 24. One universal APK (no native code).
 
 ## Permissions & API-level matrix (implement every branch)
 - API 24–28: READ/WRITE_EXTERNAL_STORAGE, direct file access.
@@ -56,7 +66,7 @@ For each selected item:
 - Full scan (All files access on 30+, storage permission below): walk every readable directory on every storage volume, skipping the app's own data. Identify media by magic bytes, not extension: JPEG, PNG, GIF, WebP, BMP, HEIC/HEIF/AVIF, MP4/MOV/3GP (ftyp brands).
 - Result categories: Trash (MediaStore-trashed, `.trashed-*` files, trash/recycle-bin folders), Thumbnails & caches, Hidden (dot-folders, .nomedia folders), App media (WhatsApp/Telegram etc.), Disguised (media with wrong or no extension), Embedded (JPEGs carved from inside larger files: stream-search FFD8FF…FFD9, validate by decoding bounds, min 64×64, de-duplicate), Orphans (thumbnails/cached images whose perceptual hash matches no photo currently in the gallery = likely remains of deleted photos).
 - Runs on Dispatchers.IO with bounded parallelism and streaming reads (never load large files fully into memory); shows progress (files scanned / found); cancelable.
-- Results grouped by category with preview, size, location, date; multi-select; actions: Recover (MediaStore-trashed → untrash; others → copy into Pictures/[APP_NAME]/Recovered via MediaStore, leaving the original), Deep delete, Ignore. Warn that items recovered from thumbnails are low resolution.
+- Results grouped by category with preview, size, location, date; multi-select; actions: Recover (MediaStore-trashed → untrash; others → copy into Pictures/ZeroFrame/Recovered via MediaStore, leaving the original), Deep delete, Ignore. Warn that items recovered from thumbnails are low resolution.
 
 ### 4. Vault
 - Each file gets its own random key (DEK); content encrypted with a Tink StreamingAead AES-GCM-HKDF template; metadata (original name, date, MIME type) also encrypted; on-disk names random. DEKs live in an encrypted index wrapped by a master key in Android Keystore (non-exportable; StrongBox when available, else TEE). Store everything in noBackupFilesDir.
@@ -74,38 +84,38 @@ For each selected item:
 - Explain before starting: takes a long time, causes slight flash wear, meant for occasional use, not after every delete.
 
 ### 6. Settings & About
-All files access status + button, theme, language, a "What deep delete can and can't guarantee" screen, open-source licenses, link to the GitHub repo (via intent; no network code).
+All files access status + button, theme, language, a "What deep delete can and can't guarantee" screen, open-source licenses, link to github.com/Numanpaf885/ZeroFrame (via intent; no network code).
 
 ## Repository
-- Package: io.github.[github_username_lowercase].[appname_lowercase]. git init; one commit per milestone with clear messages.
-- LICENSE: GPL-3.0-or-later. README.md (English) + README.es.md: features, screenshot placeholders, install from GitHub Releases, every permission and why, honest "Limits" section (flash memory, Android encryption/TRIM, other apps' private folders, cloud and chat copies, no root), build instructions. Also SECURITY.md, CONTRIBUTING.md, .github/ISSUE_TEMPLATE/bug_report.yml (device model, Android version, manufacturer skin), fastlane/metadata/android/en-US and es-ES, .gitignore (local.properties, *.jks, *.keystore, build outputs).
-- GitHub Actions:
-  - ci.yml (push/PR): assembleDebug, unit tests, lint; instrumented tests on emulators API 24, 26, 29, 30, 33, 34 and latest (reactivecircus/android-emulator-runner).
-  - release.yml (tag v*): R8-minified release APK signed with a keystore from secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD); attach APK + SHA-256 checksum to a GitHub Release. NEVER commit a keystore or secrets; document how I create them.
+- One commit per logical step with clear messages.
+- LICENSE: GPL-3.0-or-later. README.md (English) + README.es.md: features, screenshot placeholders, how to install the APK from GitHub Releases, every permission and why, honest "Limits" section (flash memory, Android encryption/TRIM, other apps' private folders, cloud and chat copies, no root), build instructions. Also SECURITY.md, CONTRIBUTING.md, .github/ISSUE_TEMPLATE/bug_report.yml (device model, Android version, manufacturer skin), fastlane/metadata/android/en-US and es-ES, .gitignore (local.properties, *.jks, *.keystore, *.p12, build outputs).
+- release.yml (on tag v*): R8-minified release APK signed with a keystore from secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD); attach the APK + SHA-256 checksum to a GitHub Release.
+- Signing key (milestone 6): generate the release keystore (keytool if a JDK exists, otherwise openssl PKCS12) with strong random passwords, keep it OUTSIDE the repo folder, NEVER commit it, set the four secrets with `gh secret set`. Then tell me exactly how to back up the keystore and passwords (if you're in a temporary cloud environment, print the base64 keystore and passwords once so I can save them). Explain that losing them means future updates won't install over old versions.
 
 ## Tests (required)
 - Unit: magic-byte detection; JPEG carving from a synthetic blob; perceptual hash (resized copy matches, different image doesn't); wipe safety-margin math with fake storage stats; atomic index write and crash recovery.
-- Instrumented (emulator only): Deep delete on a test-created image (bytes overwritten before deletion via a test hook, file gone, MediaStore row gone, thumbnail gone); Vault round trip, tamper detection (one flipped byte fails), rotation (a saved copy of the old index can't be decrypted after deleting an item), destroy; free-space wipe with a 50 MB test cap.
+- Instrumented (CI emulators): Deep delete on a test-created image (bytes overwritten before deletion via a test hook, file gone, MediaStore row gone, thumbnail gone); Vault round trip, tamper detection (one flipped byte fails), rotation (a saved copy of the old index can't be decrypted after deleting an item), destroy; free-space wipe with a 50 MB test cap.
 - NEVER run deep delete, scanner actions or free-space wipe against real user files or a physical device during development: only emulators and test-created files.
 
 ## Milestones
-0. Setup: SPEC/CLAUDE/PROGRESS files, project skeleton, version catalog, manifest + permissions, navigation with empty screens, ci.yml, LICENSE, README stub. Build green.
+0. Setup: SPEC/CLAUDE/PROGRESS files, project skeleton, version catalog, manifest + permissions, navigation with empty screens, ci.yml, LICENSE, README stub. CI green and ZeroFrame-debug artifact produced.
 1. Gallery + permission matrix.
 2. Deep delete + similar-copies finder + report.
 3. Scanner.
 4. Vault.
 5. Free-space wipe.
-6. Polish: Spanish translations, adaptive layouts, accessibility (TalkBack labels, 48 dp touch targets), settings/about, R8 release build, release.yml, emulator matrix, final READMEs, fastlane metadata.
+6. Polish: Spanish translations, adaptive layouts, accessibility (TalkBack labels, 48 dp touch targets), settings/about, R8 release build, release.yml + signing secrets, final READMEs, fastlane metadata.
 
-After each milestone: run ./gradlew assembleDebug testDebugUnitTest lintDebug (plus connectedDebugAndroidTest on an emulator), fix until green, update PROGRESS.md, commit, then print "✅ Milestone N — <what works>" with the commands you ran and their results. Then continue to the next milestone.
+After each milestone: both CI jobs green, PROGRESS.md updated, then print "✅ Milestone N — <what works>" with the run URL and results. Then continue to the next milestone.
 
 ## Stop and ask me before
-- creating a remote repository or pushing anything
 - adding a dependency, permission or feature not listed here, or changing minSdk, the license or any decision in "Context"
 - deleting or modifying anything outside the project folder
+- force-pushing, rewriting history, deleting branches, changing repo visibility or deleting the repo
+- creating the first release tag (v0.1.0)
 
 ## Stop conditions
-- Missing toolchain → give install instructions, stop.
-- The same build/test failure survives 3 genuinely different fixes → stop, show the error and what you tried.
-- Context or usage running low → finish the current step, write the exact next step in PROGRESS.md, stop and tell me to start a new session with: "Read CLAUDE.md, docs/SPEC.md and docs/PROGRESS.md, then continue."
-- Milestone 6 done → stop with a final summary: what works, test results per API level, known limitations, and the exact git/gh commands to publish the public repo.
+- git/gh missing or not logged in → give me the exact steps, stop.
+- The same CI failure survives 3 genuinely different fixes → stop, show the error and what you tried.
+- Context or usage running low → push your work, write the exact next step (and branch) in PROGRESS.md, stop and tell me to start a new session with: "Read CLAUDE.md, docs/SPEC.md and docs/PROGRESS.md in github.com/Numanpaf885/ZeroFrame, then continue."
+- Milestone 6 done → stop with a final summary: what works, CI results per API level, known limitations, where to download the APK, and ask me whether to tag v0.1.0.
