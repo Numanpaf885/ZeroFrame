@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -59,6 +60,7 @@ import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 fun GalleryScreen(
     onOpenViewer: (bucketId: Long?, index: Int, newestFirst: Boolean) -> Unit,
     onOpenAlbum: (bucketId: Long, name: String) -> Unit,
+    onDeepDelete: () -> Unit,
     albumName: String? = null,
     onBack: (() -> Unit)? = null,
     vm: GalleryViewModel = hiltViewModel(),
@@ -94,6 +96,9 @@ fun GalleryScreen(
                         }
                         IconButton(onClick = { confirmDelete = chosen }) {
                             Icon(Icons.Filled.Delete, stringResource(R.string.action_delete))
+                        }
+                        IconButton(onClick = { vm.prepareDeepDelete(chosen); onDeepDelete() }) {
+                            Icon(painterResource(R.drawable.ic_delete_forever), stringResource(R.string.action_deep_delete))
                         }
                     },
                 )

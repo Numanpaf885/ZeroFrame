@@ -1,0 +1,131 @@
+package io.github.numanpaf885.zeroframe.deepdelete
+
+import android.content.Context
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
+import android.util.Size
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import io.github.numanpaf885.zeroframe.TestMedia
+import io.github.numanpaf885.zeroframe.core.db.ZeroFrameDatabase
+import io.github.numanpaf885.zeroframe.core.permissions.StorageAccess
+import io.github.numanpaf885.zeroframe.gallery.data.MediaStoreRepository
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Runs only against images this test creates in Pictures/ZeroFrameTest. */
+@RunWith(AndroidJUnit4::class)
+class DeepDeleteTest {
+    @get:Rule
+    val permissions: GrantPermissionRule = GrantPermissionRule.grant(*StorageAccess.mediaPermissions())
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val repo = MediaStoreRepository(context)
+    private val db = Room.inMemoryDatabaseBuilder(context, ZeroFrameDatabase::class.java).build()
+    private val deleter = DeepDeleter(context, repo, db.hashDao())
+
+    @Before
+    fun setUp() {
+        TestMedia.cleanUp(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE allow")
+    }
+
+    @After
+    fun tearDown() {
+        deleter.testHook = null
+        TestMedia.cleanUp(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE default")
+        db.close()
+    }
+
+    @Test
+    fun pathMode_overwritesThenRemovesFileRowAndThumbnails() = runTest {
+        val created = TestMedia.createImage(context, "zf_deep_path.jpg", TestMedia.jpeg(640, 480))
+        val item = repo.item(created.id)!!
+        createThumbnail(created.id, item.uri)
+        val thumbsBefore = deleter.thumbnailFiles(item).filter { it.exists() }
+
+        var checked = false
+        deleter.testHook = { cp ->
+            val now = cp.readBack()
+            assertEquals("overwrite must keep the length", created.bytes.size, now.size)
+            assertFalse("bytes must differ from the original", now.contentEquals(created.bytes))
+            assertFalse("overwrite must not be zeros", now.all { it == 0.toByte() })
+            checked = true
+        }
+        val report = deleter.deepDelete(listOf(item), requestConsent = { error("own test file needs no consent") }).single()
+
+        assertTrue("test hook must run before deletion", checked)
+        assertTrue(report.overwritten)
+        assertNull(report.overwriteSkipped)
+        assertEquals(true, report.renamed)
+        assertTrue(report.deleted)
+        assertTrue(report.rowGone)
+        assertEquals(true, report.fileGone)
+        assertNull("MediaStore row must be gone", repo.item(created.id))
+        assertFalse("file must be gone", File(item.path!!).exists())
+        deleter.thumbnailFiles(item).forEach { assertFalse("thumbnail $it must be gone", it.exists()) }
+        assertEquals(thumbsBefore.size, report.thumbnailsRemoved)
+    }
+
+    @Test
+    fun thumbnailOfTestImageIsFound() = runTest {
+        val created = TestMedia.createImage(context, "zf_deep_thumb.jpg", TestMedia.jpeg(640, 480))
+        val item = repo.item(created.id)!!
+        createThumbnail(created.id, item.uri)
+        val found = deleter.thumbnailFiles(item).filter { it.exists() }
+        assertTrue("no thumbnail found among ${deleter.thumbnailFiles(item)}", found.isNotEmpty())
+
+        val report = deleter.deepDelete(listOf(item), requestConsent = { false }).single()
+        assertEquals(found.size, report.thumbnailsRemoved)
+        found.forEach { assertFalse(it.exists()) }
+    }
+
+    @Test
+    fun uriMode_overwritesThroughContentUriThenDeletes() = runTest {
+        val created = TestMedia.createImage(context, "zf_deep_uri.jpg")
+        val item = repo.item(created.id)!!
+
+        var checked = false
+        deleter.testHook = { cp ->
+            val now = cp.readBack()
+            assertTrue(now.size >= created.bytes.size)
+            assertFalse(now.copyOf(created.bytes.size).contentEquals(created.bytes))
+            checked = true
+        }
+        val report = deleter.deepDelete(listOf(item), requestConsent = { error("own test file needs no consent") }, preferPath = false).single()
+
+        assertTrue(checked)
+        assertTrue(report.overwritten)
+        assertNull("renaming needs path access", report.renamed)
+        assertTrue(report.deleted)
+        assertTrue(report.rowGone)
+        assertNull(repo.item(created.id))
+    }
+
+    private fun createThumbnail(id: Long, uri: android.net.Uri) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            context.contentResolver.loadThumbnail(uri, Size(96, 96), null)
+        } else {
+            MediaStore.Images.Thumbnails.getThumbnail(context.contentResolver, id, MediaStore.Images.Thumbnails.MINI_KIND, null)
+        }
+    }
+
+    private fun shell(command: String) {
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes() }
+    }
+}

@@ -85,4 +85,53 @@
         <item quantity="many">No se pudieron eliminar %d elementos.</item>
         <item quantity="other">No se pudieron eliminar %d elementos.</item>
     </plurals>
+
+    <!-- Eliminación profunda -->
+    <string name="action_deep_delete">Eliminación profunda</string>
+    <string name="action_done">Listo</string>
+    <string name="deep_delete_title">Eliminación profunda</string>
+    <string name="deep_delete_finding_similar">Buscando copias parecidas… %1$d / %2$d</string>
+    <string name="deep_delete_running">Eliminando… %1$d / %2$d</string>
+    <string name="deep_delete_explainer">La eliminación profunda sobrescribe cada archivo una vez con datos aleatorios, lo fuerza al disco, lo trunca y le cambia el nombre, y después lo elimina junto con sus miniaturas y comprueba que ya no está. El almacenamiento del teléfono es memoria flash, así que ninguna app puede garantizar que se borren todas las copias físicas antiguas; ahí protegen los datos borrados el cifrado de Android y TRIM. La eliminación profunda quita las copias que las apps y las herramientas de recuperación sin root todavía pueden leer.</string>
+    <string name="deep_delete_no_all_files">Sin \"Acceso a todos los archivos\", Android te pide aprobar la sobrescritura de archivos creados por otras apps, y no se pueden quitar las miniaturas de las carpetas .thumbnails.</string>
+    <string name="all_files_access_grant">Conceder acceso a todos los archivos</string>
+    <string name="deep_delete_similar_hint">Toca las copias que también quieres eliminar. No se incluye nada que no selecciones.</string>
+    <string name="deep_delete_similar_none">No se encontraron copias parecidas en este dispositivo.</string>
+    <string name="deep_delete_confirm_text">No se puede deshacer. Cada archivo se sobrescribe con datos aleatorios y después se elimina junto con sus miniaturas.</string>
+    <plurals name="deep_delete_selected">
+        <item quantity="one">Seleccionado: %d elemento</item>
+        <item quantity="many">Seleccionados: %d elementos</item>
+        <item quantity="other">Seleccionados: %d elementos</item>
+    </plurals>
+    <plurals name="deep_delete_similar_found">
+        <item quantity="one">Copias parecidas encontradas: %d</item>
+        <item quantity="many">Copias parecidas encontradas: %d</item>
+        <item quantity="other">Copias parecidas encontradas: %d</item>
+    </plurals>
+    <plurals name="deep_delete_button">
+        <item quantity="one">Eliminar a fondo %d elemento</item>
+        <item quantity="many">Eliminar a fondo %d elementos</item>
+        <item quantity="other">Eliminar a fondo %d elementos</item>
+    </plurals>
+    <plurals name="deep_delete_confirm_title">
+        <item quantity="one">¿Eliminar a fondo %d elemento?</item>
+        <item quantity="many">¿Eliminar a fondo %d elementos?</item>
+        <item quantity="other">¿Eliminar a fondo %d elementos?</item>
+    </plurals>
+    <string name="report_overwritten">Sobrescrito</string>
+    <string name="report_renamed">Renombrado</string>
+    <string name="report_deleted">Eliminado</string>
+    <string name="report_status_ok">hecho</string>
+    <string name="report_status_failed">falló</string>
+    <string name="report_status_na">no es posible</string>
+    <string name="report_overwrite_skipped">Sobrescritura omitida: %1$s.</string>
+    <string name="report_renamed_na">Para renombrar hace falta acceso a todos los archivos (o el permiso de almacenamiento en Android 10 y anteriores).</string>
+    <string name="report_thumbnails">Miniaturas eliminadas: %1$d</string>
+    <string name="skip_no_write_access">sin acceso de escritura a este archivo</string>
+    <string name="skip_write_denied">rechazaste el acceso de escritura</string>
+    <string name="skip_failed">no se pudo escribir el archivo</string>
+    <string name="reminder_title">Copias a las que ZeroFrame no llega</string>
+    <string name="reminder_trash">Vacía la papelera de otras apps de galería.</string>
+    <string name="reminder_cloud">Elimina las copias en la nube (Google Fotos y las nubes de los fabricantes).</string>
+    <string name="reminder_chat">Elimina las copias en apps de chat (WhatsApp, Telegram, Signal…) y pide lo mismo a quienes se las enviaste.</string>
 </resources>

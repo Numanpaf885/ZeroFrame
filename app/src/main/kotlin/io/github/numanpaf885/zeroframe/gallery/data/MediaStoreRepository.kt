@@ -87,11 +87,20 @@ class MediaStoreRepository @Inject constructor(@ApplicationContext private val c
         return resolver.query(FILES_URI, arrayOf(FileColumns._ID), selection, args, null)?.use { it.count } ?: 0
     }
 
-    fun query(bucketId: Long?, newestFirst: Boolean, limit: Int?, offset: Int): List<GalleryItem> {
+    /**
+     * [trashed] (API 30+): `false` = normal items only, `true` = only items in the system trash,
+     * `null` = both. Below API 30 there is no MediaStore trash and the flag is ignored.
+     */
+    fun query(bucketId: Long?, newestFirst: Boolean, limit: Int?, offset: Int, trashed: Boolean? = false): List<GalleryItem> {
         val (selection, args) = selection(bucketId)
         val dir = if (newestFirst) "DESC" else "ASC"
         val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bundle = Bundle().apply {
+                when (trashed) {
+                    true -> putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY)
+                    null -> putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+                    false -> Unit
+                }
                 putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
                 putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
                 putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${FileColumns.DATE_ADDED} $dir, ${FileColumns._ID} $dir")
@@ -108,10 +117,26 @@ class MediaStoreRepository @Inject constructor(@ApplicationContext private val c
         return cursor?.use { c -> buildList { while (c.moveToNext()) add(read(c)) } } ?: emptyList()
     }
 
-    /** Looks up one item by its content URI (e.g. for the info sheet after a refresh). */
-    fun item(id: Long): GalleryItem? =
-        resolver.query(FILES_URI, projection, "${FileColumns._ID} = ?", arrayOf(id.toString()), null)
-            ?.use { c -> if (c.moveToFirst()) read(c) else null }
+    /** Looks up one item by id, including items in the system trash (API 30+). */
+    fun item(id: Long): GalleryItem? {
+        val selection = "${FileColumns._ID} = ?"
+        val args = arrayOf(id.toString())
+        val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            resolver.query(
+                FILES_URI,
+                projection,
+                Bundle().apply {
+                    putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
+                },
+                null,
+            )
+        } else {
+            resolver.query(FILES_URI, projection, selection, args, null)
+        }
+        return cursor?.use { c -> if (c.moveToFirst()) read(c) else null }
+    }
 
     /**
      * Normal delete. API 30+: moves to the system trash (the system asks the user).

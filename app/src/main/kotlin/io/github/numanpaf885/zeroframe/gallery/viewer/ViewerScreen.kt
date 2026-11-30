@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -52,7 +53,7 @@ import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 /** Full-screen viewer: swipe between items, pinch-zoom images, play videos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ViewerScreen(onBack: () -> Unit, vm: GalleryViewModel = hiltViewModel()) {
+fun ViewerScreen(onBack: () -> Unit, onDeepDelete: () -> Unit, vm: GalleryViewModel = hiltViewModel()) {
     val items = vm.items.collectAsLazyPagingItems()
     val snackbar = remember { SnackbarHostState() }
     DeleteEffects(vm, snackbar)
@@ -92,6 +93,9 @@ fun ViewerScreen(onBack: () -> Unit, vm: GalleryViewModel = hiltViewModel()) {
                             IconButton(onClick = { info = item }) { Icon(Icons.Filled.Info, stringResource(R.string.action_info)) }
                             IconButton(onClick = { confirmDelete = item }) {
                                 Icon(Icons.Filled.Delete, stringResource(R.string.action_delete))
+                            }
+                            IconButton(onClick = { vm.prepareDeepDelete(listOf(item)); onDeepDelete() }) {
+                                Icon(painterResource(R.drawable.ic_delete_forever), stringResource(R.string.action_deep_delete))
                             }
                         }
                     },

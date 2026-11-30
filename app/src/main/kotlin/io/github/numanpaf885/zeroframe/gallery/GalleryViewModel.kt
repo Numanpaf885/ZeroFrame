@@ -9,6 +9,7 @@ import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.numanpaf885.zeroframe.core.permissions.MediaAccess
+import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteSession
 import io.github.numanpaf885.zeroframe.core.permissions.StorageAccess
 import io.github.numanpaf885.zeroframe.gallery.data.Album
 import io.github.numanpaf885.zeroframe.gallery.data.DeleteOutcome
@@ -39,6 +40,7 @@ sealed interface GalleryEvent {
 class GalleryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repo: MediaStoreRepository,
+    private val deepDeleteSession: DeepDeleteSession,
     savedState: SavedStateHandle,
 ) : ViewModel() {
     val bucketId: Long? = savedState.get<String>(ARG_BUCKET)?.toLongOrNull()
@@ -95,6 +97,12 @@ class GalleryViewModel @Inject constructor(
         deletedSoFar = 0
         failedSoFar = 0
         viewModelScope.launch { handle(repo.delete(items.map { it.uri })) }
+    }
+
+    /** Hands [items] to the deep delete screen. */
+    fun prepareDeepDelete(items: List<GalleryItem>) {
+        deepDeleteSession.items = items
+        clearSelection()
     }
 
     fun onConsentResult(accepted: Boolean) {

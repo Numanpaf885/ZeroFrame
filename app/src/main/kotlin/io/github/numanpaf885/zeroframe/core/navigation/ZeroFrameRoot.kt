@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.numanpaf885.zeroframe.R
+import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteScreen
 import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
 import io.github.numanpaf885.zeroframe.gallery.viewer.ViewerScreen
 import io.github.numanpaf885.zeroframe.scanner.ScannerScreen
@@ -51,13 +52,14 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 
 private const val ALBUM = "album/{bucket}?name={name}"
 private const val VIEWER = "viewer?bucket={bucket}&index={index}&newest={newest}"
+private const val DEEP_DELETE = "deepdelete"
 
 /** App shell: bottom bar on compact widths, navigation rail on medium/expanded (tablets, foldables). */
 @Composable
 fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
     val navController = rememberNavController()
     val current = navController.currentBackStackEntryAsState().value?.destination?.route
-    val showNav = current != VIEWER
+    val showNav = current != VIEWER && current != DEEP_DELETE
     val compact = widthSizeClass == WindowWidthSizeClass.Compact
     fun selected(dest: TopLevel) = current == dest.route || (dest == TopLevel.Gallery && current == ALBUM)
     val navigate = { dest: TopLevel -> navController.navigateTopLevel(dest.route) }
@@ -109,8 +111,11 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
         navController.navigate("viewer?bucket=${bucket ?: ""}&index=$index&newest=$newest")
     }
     val openAlbum = { bucket: Long, name: String -> navController.navigate("album/$bucket?name=${Uri.encode(name)}") }
+    val openDeepDelete = { navController.navigate(DEEP_DELETE) }
     NavHost(navController, startDestination = TopLevel.Gallery.route, modifier = modifier) {
-        composable(TopLevel.Gallery.route) { GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum) }
+        composable(TopLevel.Gallery.route) {
+            GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum, onDeepDelete = openDeepDelete)
+        }
         composable(
             ALBUM,
             arguments = listOf(
@@ -121,6 +126,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
             GalleryScreen(
                 onOpenViewer = openViewer,
                 onOpenAlbum = openAlbum,
+                onDeepDelete = openDeepDelete,
                 albumName = entry.arguments?.getString("name"),
                 onBack = { navController.popBackStack() },
             )
@@ -132,7 +138,8 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 navArgument("index") { type = NavType.StringType; defaultValue = "0" },
                 navArgument("newest") { type = NavType.StringType; defaultValue = "true" },
             ),
-        ) { ViewerScreen(onBack = { navController.popBackStack() }) }
+        ) { ViewerScreen(onBack = { navController.popBackStack() }, onDeepDelete = openDeepDelete) }
+        composable(DEEP_DELETE) { DeepDeleteScreen(onClose = { navController.popBackStack() }) }
         composable(TopLevel.Scanner.route) { ScannerScreen() }
         composable(TopLevel.Vault.route) { VaultScreen() }
         composable(TopLevel.Wipe.route) { WipeScreen() }

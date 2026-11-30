@@ -80,4 +80,49 @@
         <item quantity="one">%d item couldn\'t be deleted.</item>
         <item quantity="other">%d items couldn\'t be deleted.</item>
     </plurals>
+
+    <!-- Deep delete -->
+    <string name="action_deep_delete">Deep delete</string>
+    <string name="action_done">Done</string>
+    <string name="deep_delete_title">Deep delete</string>
+    <string name="deep_delete_finding_similar">Looking for similar copies… %1$d / %2$d</string>
+    <string name="deep_delete_running">Deleting… %1$d / %2$d</string>
+    <string name="deep_delete_explainer">Deep delete overwrites each file once with random data, forces it to disk, truncates and renames it, then deletes it and its thumbnails and checks that it\'s gone. Phone storage is flash memory, so no app can guarantee that every old physical copy is erased; Android\'s storage encryption and TRIM protect deleted data there. Deep delete removes the copies that apps and no-root recovery tools can still read.</string>
+    <string name="deep_delete_no_all_files">Without \"All files access\", Android asks you to approve overwriting files that other apps created, and thumbnail copies in .thumbnails folders can\'t be removed.</string>
+    <string name="all_files_access_grant">Grant All files access</string>
+    <string name="deep_delete_similar_hint">Tap the copies you also want to deep delete. Nothing is included unless you select it.</string>
+    <string name="deep_delete_similar_none">No similar copies found on this device.</string>
+    <string name="deep_delete_confirm_text">This can\'t be undone. Each file is overwritten with random data and then deleted, together with its thumbnails.</string>
+    <plurals name="deep_delete_selected">
+        <item quantity="one">Selected: %d item</item>
+        <item quantity="other">Selected: %d items</item>
+    </plurals>
+    <plurals name="deep_delete_similar_found">
+        <item quantity="one">Similar copies found: %d</item>
+        <item quantity="other">Similar copies found: %d</item>
+    </plurals>
+    <plurals name="deep_delete_button">
+        <item quantity="one">Deep delete %d item</item>
+        <item quantity="other">Deep delete %d items</item>
+    </plurals>
+    <plurals name="deep_delete_confirm_title">
+        <item quantity="one">Deep delete %d item?</item>
+        <item quantity="other">Deep delete %d items?</item>
+    </plurals>
+    <string name="report_overwritten">Overwritten</string>
+    <string name="report_renamed">Renamed</string>
+    <string name="report_deleted">Deleted</string>
+    <string name="report_status_ok">done</string>
+    <string name="report_status_failed">failed</string>
+    <string name="report_status_na">not possible</string>
+    <string name="report_overwrite_skipped">Overwrite skipped: %1$s.</string>
+    <string name="report_renamed_na">Renaming needs All files access (or storage permission on Android 10 and older).</string>
+    <string name="report_thumbnails">Thumbnails removed: %1$d</string>
+    <string name="skip_no_write_access">no write access to this file</string>
+    <string name="skip_write_denied">you declined write access</string>
+    <string name="skip_failed">the file couldn\'t be written</string>
+    <string name="reminder_title">Copies ZeroFrame can\'t reach</string>
+    <string name="reminder_trash">Empty the trash of other gallery apps.</string>
+    <string name="reminder_cloud">Delete cloud copies (Google Photos and manufacturer clouds).</string>
+    <string name="reminder_chat">Delete copies in chat apps (WhatsApp, Telegram, Signal…) and ask people you sent them to.</string>
 </resources>
