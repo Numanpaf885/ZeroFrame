@@ -130,7 +130,7 @@ class MediaStoreRepository @Inject constructor(@ApplicationContext private val c
             try {
                 if (resolver.delete(uri, null, null) > 0) deleted++ else failed++
             } catch (e: SecurityException) {
-                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q && e is RecoverableSecurityException) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && e is RecoverableSecurityException) {
                     return@withContext DeleteOutcome.NeedsConsent(
                         e.userAction.actionIntent.intentSender,
                         uris.subList(index, uris.size).toList(),

@@ -20,7 +20,7 @@ import io.github.numanpaf885.zeroframe.core.ui.VideoPlayer
 import io.github.numanpaf885.zeroframe.core.ui.ZeroFrameTheme
 import io.github.numanpaf885.zeroframe.core.ui.ZoomableBox
 
-/** Handles ACTION_VIEW for image/* and video/* so ZeroFrame can be the default gallery. */
+/** Handles ACTION_VIEW for images and videos so ZeroFrame can be the default gallery. */
 class ViewerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

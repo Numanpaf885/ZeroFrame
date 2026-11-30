@@ -40,11 +40,9 @@ object TestMedia {
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
             uri
         } else {
-            @Suppress("DEPRECATION")
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), FOLDER).apply { mkdirs() }
             val file = File(dir, name).apply { writeBytes(bytes) }
             val values = ContentValues().apply {
-                @Suppress("DEPRECATION")
                 put(MediaStore.MediaColumns.DATA, file.absolutePath)
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
@@ -61,11 +59,9 @@ object TestMedia {
         val selection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" to arrayOf("%$FOLDER%")
         } else {
-            @Suppress("DEPRECATION")
             "${MediaStore.MediaColumns.DATA} LIKE ?" to arrayOf("%/$FOLDER/%")
         }
         runCatching { resolver.delete(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, selection.first, selection.second) }
-        @Suppress("DEPRECATION")
         File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), FOLDER).takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.Q }
             ?.deleteRecursively()
     }

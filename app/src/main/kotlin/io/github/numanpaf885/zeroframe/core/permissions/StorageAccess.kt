@@ -87,9 +87,9 @@ object StorageAccess {
             try {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return
-            } catch (_: ActivityNotFoundException) {
+            } catch (e: ActivityNotFoundException) {
                 // Try the next, more general screen.
-            } catch (_: SecurityException) {
+            } catch (e: SecurityException) {
             }
         }
     }
