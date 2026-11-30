@@ -1,0 +1,22 @@
+ZeroFrame is an open-source privacy gallery for Android. It helps you find and delete photos and videos, including copies that other apps and Android keep behind your back.
+
+FEATURES
+- Gallery: browse your photos and videos on the device.
+- Deep delete: overwrites each selected file once with random data, forces it to disk, truncates and renames it, deletes it, and removes the thumbnail copies Android keeps of it. The report shows which steps worked. Nothing is deleted unless you select it and confirm.
+- Similar copies: finds look-alike photos, so you can choose which copies to deep delete too.
+- Scanner: looks for leftover photos and videos where a no-root recovery app can look. It sorts results into Trash, Thumbnails & caches, Hidden, App media, Disguised, Embedded and Orphans.
+- Vault: keeps photos and videos encrypted on the device, locked with biometrics or the screen lock. Each file has its own key, wrapped by a master key in the Android Keystore. Deleting a vault item destroys its key. Copies made before the file entered the vault are not removed.
+- Free-space wipe: overwrites the free space on the device with random data, as a foreground service with a progress notification.
+- Settings: storage access status, theme, language and open-source licenses.
+
+LIMITS
+- Phones store data in flash memory. Overwriting a file does not guarantee that every old physical copy is overwritten.
+- Deleted photos often survive as copies in trash folders, thumbnail caches, chat apps and cloud backups. ZeroFrame cannot reach copies on servers or other people's phones.
+- On Android 11 and later the app cannot read other apps' private folders.
+- The scanner finds nothing where a no-root recovery app finds nothing either. It does not prove that no copy exists.
+- The vault is protected by the screen lock. Anyone who can unlock the phone can open it.
+
+PRIVACY
+ZeroFrame has no internet permission. It has no network access, no ads, no analytics, no crash reporting and no accounts. Your files stay on your device.
+
+Free software, licensed under GPL-3.0-or-later. Source code: https://github.com/Numanpaf885/ZeroFrame

@@ -1,0 +1,101 @@
+name: Bug report
+description: Report a problem with ZeroFrame.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please do not report security problems here. Use the
+        private form linked from the security contact link instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. What did you see?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps, in order, that lead to the problem.
+      placeholder: |
+        1. Open the scanner
+        2. Select the Trash category
+        3. Tap "Delete"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      placeholder: "e.g. Pixel 8, Galaxy S24, Redmi Note 13"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: Android version
+      options:
+        - "7.0"
+        - "7.1"
+        - "8.0"
+        - "8.1"
+        - "9"
+        - "10"
+        - "11"
+        - "12"
+        - "12L"
+        - "13"
+        - "14"
+        - "15"
+        - "16"
+        - "17"
+    validations:
+      required: true
+
+  - type: input
+    id: skin
+    attributes:
+      label: Manufacturer skin
+      placeholder: "e.g. One UI 7, HyperOS 2, stock Pixel"
+    validations:
+      required: true
+
+  - type: input
+    id: zeroframe-version
+    attributes:
+      label: ZeroFrame version
+      description: Shown in Settings, under About.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: all-files-access
+    attributes:
+      label: Is "All files access" granted?
+      options:
+        - "Yes"
+        - "No"
+        - "Not applicable (Android 10 or older)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra information
+      description: >
+        Anything else that may help, such as logs or screenshots. Before you attach them, remove
+        personal data: photo content, file names, account names and location data.

@@ -3,16 +3,18 @@
 ## Current status
 
 - **Branch:** `main` (direct pushes to main work from the cloud session).
-- **Milestone 0:** build job green (compile, unit tests, lint, merged-manifest network check, artifact).
-  Emulator tests green on API 24, 26, 29, 30, 34 (run 46388212703); API 37 image name still unknown
-  (`platforms;android-37` not found by the emulator runner) — a diagnostic step in ci.yml lists the
-  real package names.
-- **Milestone 1 (gallery + permission matrix):** code pushed, build job green; waiting for emulators.
-- **Milestone 2 (deep delete):** engine, similar-copies finder (dHash + Room cache), UI, report and
-  instrumented tests written locally, not pushed yet.
+- **CI facts learned:** Android 17 SDK packages are named `platforms;android-37.0/37.1/37.2` and the
+  emulator image is requested with `api-level: '37.0'`; compileSdk is 37.2. Artifacts can't be
+  downloaded from the cloud container (blob storage blocked), so `.github/scripts/connected-tests.sh`
+  prints failed instrumented tests into the job log; read it with `gh api .../actions/jobs/<id>/logs`.
+- **Milestone 0 + 1:** build job green; emulators green on API 24, 26, 29, 30, 33, 34 (run 46390127131).
+- **Milestone 2 (deep delete):** pushed. API 24/26 green; API 29/30/33/34 failed in run 46391264122
+  (details weren't printed then) — being re-run with failure printing in run 46392380049.
+- **Milestone 3 (scanner):** pushed in run 46392380049 (build job green).
+- **Milestone 4 (vault), 5 (wipe), 6 (settings/about, release.yml, license texts):** written locally,
+  not pushed yet. Docs (READMEs, SECURITY, CONTRIBUTING, issue form, fastlane) delegated to a worker.
 - Local builds are not possible in the cloud container (no Android SDK; `dl.google.com` is blocked),
-  so GitHub Actions is the only build/test environment. Helper scripts used in the session:
-  watch a run with the `gh api` calls in CLAUDE.md.
+  so GitHub Actions is the only build/test environment.
 
 ## Versions chosen (checked 2026-11-30)
 
@@ -60,7 +62,8 @@ mapping, Android 17 SDK setup), Maven Central metadata, Gradle plugin portal, se
 
 ## Exact next step
 
-1. Confirm Milestone 1 emulator jobs; read the API 37 package list from the diagnostic step and fix the
-   emulator-runner inputs for the latest API.
-2. Push Milestone 2 (deep delete) and get both CI jobs green.
-3. Milestone 3: scanner.
+1. Read the failures of run 46392380049 (API 29+), fix deep delete / scanner tests until all emulator
+   jobs are green.
+2. Push Milestones 4–6 (vault, wipe, settings, release.yml, docs) and iterate until green.
+3. Milestone 6 signing: generate the release keystore outside the repo, `gh secret set` the four
+   secrets, print the backup instructions; then ask the user before tagging v0.1.0.

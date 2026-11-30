@@ -38,8 +38,12 @@ import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteScreen
 import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
 import io.github.numanpaf885.zeroframe.gallery.viewer.ViewerScreen
 import io.github.numanpaf885.zeroframe.scanner.ScannerScreen
+import io.github.numanpaf885.zeroframe.settings.GuaranteesScreen
+import io.github.numanpaf885.zeroframe.settings.LicensesScreen
 import io.github.numanpaf885.zeroframe.settings.SettingsScreen
+import io.github.numanpaf885.zeroframe.vault.VaultCameraScreen
 import io.github.numanpaf885.zeroframe.vault.VaultScreen
+import io.github.numanpaf885.zeroframe.vault.VaultViewerScreen
 import io.github.numanpaf885.zeroframe.wipe.WipeScreen
 
 enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
@@ -53,15 +57,22 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 private const val ALBUM = "album/{bucket}?name={name}"
 private const val VIEWER = "viewer?bucket={bucket}&index={index}&newest={newest}"
 private const val DEEP_DELETE = "deepdelete"
+private const val VAULT_VIEW = "vaultview/{index}"
+private const val VAULT_CAMERA = "vaultcamera"
+private const val VAULT_PICK = "vaultpick"
+private const val GUARANTEES = "settings/guarantees"
+private const val LICENSES = "settings/licenses"
+private val FULL_SCREEN = setOf(VIEWER, DEEP_DELETE, VAULT_VIEW, VAULT_CAMERA, VAULT_PICK)
 
 /** App shell: bottom bar on compact widths, navigation rail on medium/expanded (tablets, foldables). */
 @Composable
 fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
     val navController = rememberNavController()
     val current = navController.currentBackStackEntryAsState().value?.destination?.route
-    val showNav = current != VIEWER && current != DEEP_DELETE
+    val showNav = current !in FULL_SCREEN
     val compact = widthSizeClass == WindowWidthSizeClass.Compact
-    fun selected(dest: TopLevel) = current == dest.route || (dest == TopLevel.Gallery && current == ALBUM)
+    fun selected(dest: TopLevel) = current == dest.route || (dest == TopLevel.Gallery && current == ALBUM) ||
+        (dest == TopLevel.Settings && (current == GUARANTEES || current == LICENSES))
     val navigate = { dest: TopLevel -> navController.navigateTopLevel(dest.route) }
 
     Scaffold(
@@ -141,8 +152,32 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
         ) { ViewerScreen(onBack = { navController.popBackStack() }, onDeepDelete = openDeepDelete) }
         composable(DEEP_DELETE) { DeepDeleteScreen(onClose = { navController.popBackStack() }) }
         composable(TopLevel.Scanner.route) { ScannerScreen() }
-        composable(TopLevel.Vault.route) { VaultScreen() }
+        composable(TopLevel.Vault.route) {
+            VaultScreen(
+                onOpen = { navController.navigate("vaultview/$it") },
+                onCamera = { navController.navigate(VAULT_CAMERA) },
+                onImport = { navController.navigate(VAULT_PICK) },
+            )
+        }
+        composable(VAULT_VIEW, arguments = listOf(navArgument("index") { type = NavType.IntType })) { entry ->
+            VaultViewerScreen(startIndex = entry.arguments?.getInt("index") ?: 0, onBack = { navController.popBackStack() })
+        }
+        composable(VAULT_CAMERA) { VaultCameraScreen(onBack = { navController.popBackStack() }) }
+        composable(VAULT_PICK) {
+            GalleryScreen(
+                onOpenViewer = openViewer,
+                onOpenAlbum = openAlbum,
+                onDeepDelete = openDeepDelete,
+                onBack = { navController.popBackStack() },
+                pickForVault = true,
+                onImported = { navController.navigate(DEEP_DELETE) { popUpTo(VAULT_PICK) { inclusive = true } } },
+            )
+        }
         composable(TopLevel.Wipe.route) { WipeScreen() }
-        composable(TopLevel.Settings.route) { SettingsScreen() }
+        composable(TopLevel.Settings.route) {
+            SettingsScreen(onGuarantees = { navController.navigate(GUARANTEES) }, onLicenses = { navController.navigate(LICENSES) })
+        }
+        composable(GUARANTEES) { GuaranteesScreen(onBack = { navController.popBackStack() }) }
+        composable(LICENSES) { LicensesScreen(onBack = { navController.popBackStack() }) }
     }
 }
