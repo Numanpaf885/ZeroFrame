@@ -81,7 +81,7 @@ private fun VaultImage(vault: Vault, entry: VaultEntry, screenPx: Int) {
     ZoomableBox(Modifier.fillMaxSize()) {
         val b = bitmap
         if (b == null) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center))
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         } else {
             Image(b.asImageBitmap(), contentDescription = entry.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         }

@@ -50,7 +50,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.numanpaf885.zeroframe.R
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.ByteArrayOutputStream
+import kotlin.coroutines.resume
 
 /** In-app camera: photos are captured to memory and encrypted before anything is written. */
 @Composable
@@ -90,7 +92,10 @@ private fun CameraPreview(onCaptured: (ByteArray) -> Unit, onFailed: () -> Unit)
     var busy by remember { mutableStateOf(false) }
 
     LaunchedEffect(lifecycleOwner) {
-        val provider = runCatching { ProcessCameraProvider.awaitInstance(context) }.getOrNull()
+        val future = ProcessCameraProvider.getInstance(context)
+        val provider: ProcessCameraProvider? = suspendCancellableCoroutine { cont ->
+            future.addListener({ cont.resume(runCatching { future.get() }.getOrNull()) }, ContextCompat.getMainExecutor(context))
+        }
         val selector = listOf(CameraSelector.DEFAULT_BACK_CAMERA, CameraSelector.DEFAULT_FRONT_CAMERA)
             .firstOrNull { runCatching { provider?.hasCamera(it) == true }.getOrDefault(false) }
         if (provider == null || selector == null) {
