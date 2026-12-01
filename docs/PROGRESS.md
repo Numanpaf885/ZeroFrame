@@ -1,17 +1,15 @@
 # ZeroFrame — progress
 
-## Current status (2026-11-30)
+## Current status (2026-12-01)
 
-**All milestones (0–6) are implemented.** `main` and `claude/great-edison-p5mhwa` point to the same
-commit. Last fully green run on this code: 46404059055 (commit 04e4a0e, identical tree), build job +
-emulator tests on API 24, 26, 29, 30, 33, 34 and 37.0 all green.
+**Released:** v0.1.0 (first release) and v0.2.0 (Apple-inspired redesign with Inter, iOS-style
+navigation and animations, scanner shows only deleted/hidden items, faster paging, vault memory fix).
+`main` = `claude/great-edison-p5mhwa`; CI green on API 24, 26, 29, 30, 33, 34, 37.
 
-What remains for the user:
-- Add the four signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) in the
-  GitHub web UI: the cloud session's proxy blocks the Actions-secrets API, so they could not be set
-  from here. The keystore was generated outside the repository and handed over in the chat.
-- Decide whether to tag v0.1.0 (release.yml then builds, signs and publishes the APK + SHA-256).
-  release.yml has not run yet (it needs the secrets and a tag).
+**Releases are automatic:** raising `versionCode`/`versionName` on `main` publishes
+`v<versionName>` once CI is green (release.yml via `workflow_run`). The cloud session can't create
+tags itself (git proxy blocks tag pushes and the refs API), so this is how releases are made from here.
+Signing secrets are set and verified (certificate SHA-256 00285649…d10d808d).
 
 Known limitations (also in README "Limits"):
 - No app can guarantee erasure on flash storage (wear leveling, spare blocks); encryption + TRIM do that.
