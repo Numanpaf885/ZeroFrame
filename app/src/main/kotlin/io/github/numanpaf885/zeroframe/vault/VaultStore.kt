@@ -104,8 +104,23 @@ class VaultStore(private val dir: File, private val keys: MasterKeys) {
     fun openSeekable(entry: VaultEntry): SeekableByteChannel =
         streaming(entry).newSeekableDecryptingChannel(FileInputStream(File(blobs, entry.blob)).channel, entry.id.toByteArray())
 
-    /** Decrypts an item fully into memory. */
-    fun readAll(entry: VaultEntry): ByteArray = openStream(entry).use { it.readBytes() }
+    /**
+     * Decrypts an item fully into memory, straight into one buffer of the exact size from the index
+     * (no growing copies, so a large photo fits on low-memory devices). Reading to the end also
+     * makes Tink verify the final segment.
+     */
+    fun readAll(entry: VaultEntry): ByteArray = openStream(entry).use { input ->
+        if (entry.size > Int.MAX_VALUE - 8) throw IOException("vault item too large to load")
+        val out = ByteArray(entry.size.toInt())
+        var offset = 0
+        while (offset < out.size) {
+            val n = input.read(out, offset, out.size - offset)
+            if (n < 0) break
+            offset += n
+        }
+        if (offset != out.size || input.read() != -1) throw IOException("vault item size mismatch")
+        out
+    }
 
     /** Deletes the item's ciphertext and DEK, then rotates the master key. */
     @Synchronized
