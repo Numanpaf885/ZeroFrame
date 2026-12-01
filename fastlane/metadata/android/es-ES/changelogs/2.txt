@@ -1,0 +1,3 @@
+Nuevo diseño inspirado en Apple: fuente Inter, títulos grandes, listas agrupadas y animaciones más fluidas (las fotos se amplían desde la cuadrícula al visor; desliza hacia abajo para cerrar).
+El escáner ahora solo muestra elementos borrados y ocultos, nunca fotos que ves en la galería.
+La galería carga más rápido.

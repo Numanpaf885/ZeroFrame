@@ -1,0 +1,3 @@
+New Apple-inspired look: Inter font, large titles, grouped lists, smoother animations (photos zoom from the grid into the viewer, swipe down to close).
+The scanner now lists only deleted and hidden items, never photos your gallery shows.
+Faster gallery loading.
