@@ -141,6 +141,10 @@ Pushing a tag that starts with `v` runs the release workflow. It builds an R8-mi
 with a keystore stored in repository secrets, and attaches the APK and its SHA-256 checksum to a
 GitHub Release.
 
+You can also start it from the Actions tab (Release → Run workflow): enter a tag such as `v0.1.0` to
+create that tag on the chosen commit and publish, or leave it empty for a dry run that only checks
+that the signing secrets work.
+
 The workflow needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`
 and `KEY_PASSWORD`. To create the keystore and the secrets:
 

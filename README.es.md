@@ -149,6 +149,10 @@ Al subir una etiqueta que empieza por `v`, se ejecuta el flujo de publicación. 
 (minificado), lo firma con un almacén de claves guardado en los secretos del repositorio y adjunta el
 APK y su suma SHA-256 a una versión de GitHub.
 
+También se puede iniciar desde la pestaña Actions (Release → Run workflow): escribe una etiqueta
+como `v0.1.0` para crearla en el commit elegido y publicar, o déjala vacía para una prueba que solo
+comprueba que los secretos de firma funcionan.
+
 El flujo necesita estos secretos del repositorio: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`
 y `KEY_PASSWORD`. Para crear el almacén de claves y los secretos:
 

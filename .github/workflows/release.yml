@@ -3,8 +3,14 @@ name: Release
 on:
   push:
     tags: ['v*']
-  # Manual run = dry run: checks the signing secrets (decode, sign, verify) without publishing.
+  # Manual run: with a tag (e.g. v0.1.0) it builds, creates that tag on the commit and publishes;
+  # with an empty tag it is a dry run that only checks the signing secrets (decode, sign, verify).
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to create and publish, e.g. v0.1.0 (empty = dry run)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -14,7 +20,14 @@ jobs:
     name: Signed release APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
     steps:
+      - name: Check tag
+        if: env.TAG != ''
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::tag must look like v1.2.3, got '$TAG'"; exit 1; fi
+
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
@@ -50,20 +63,22 @@ jobs:
           fi
 
       - name: Name the APK and write its SHA-256
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.TAG != ''
         run: |
-          name="ZeroFrame-${GITHUB_REF_NAME}.apk"
+          name="ZeroFrame-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$name"
           sha256sum "$name" > "$name.sha256"
           cat "$name.sha256"
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "ZeroFrame-${GITHUB_REF_NAME}.apk" "ZeroFrame-${GITHUB_REF_NAME}.apk.sha256" \
-            --title "ZeroFrame ${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          # A pushed tag must already exist; a manual run creates the tag on this commit.
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then where="--verify-tag"; else where="--target $GITHUB_SHA"; fi
+          gh release create "$TAG" "ZeroFrame-${TAG}.apk" "ZeroFrame-${TAG}.apk.sha256" \
+            --title "ZeroFrame ${TAG}" --generate-notes $where
 
       - name: Remove keystore
         if: always()
