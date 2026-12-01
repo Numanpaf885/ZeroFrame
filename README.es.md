@@ -145,9 +145,12 @@ con archivos que creen las propias pruebas.
 
 ### Versiones de publicación (mantenedores)
 
-Al subir una etiqueta que empieza por `v`, se ejecuta el flujo de publicación. Compila un APK con R8
-(minificado), lo firma con un almacén de claves guardado en los secretos del repositorio y adjunta el
-APK y su suma SHA-256 a una versión de GitHub.
+Las versiones se publican solas: cuando la CI pasa en `main` y el `versionName` de
+`app/build.gradle.kts` aún no tiene versión publicada, el flujo de publicación compila un APK con R8
+(minificado), lo firma con un almacén de claves guardado en los secretos del repositorio, crea la
+etiqueta `v<versionName>` y adjunta el APK y su suma SHA-256 a una versión de GitHub. Para publicar
+una versión nueva, sube `versionCode` y `versionName`. Subir una etiqueta que empieza por `v` también
+publica.
 
 También se puede iniciar desde la pestaña Actions (Release → Run workflow): escribe una etiqueta
 como `v0.1.0` para crearla en el commit elegido y publicar, o déjala vacía para una prueba que solo

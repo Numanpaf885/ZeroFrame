@@ -72,6 +72,12 @@ Tests: JUnit, Robolectric, AndroidX Test, Compose UI test. One universal APK, no
 - force-pushing, rewriting history, deleting branches, changing repo visibility or deleting the repo
 - creating the first release tag (v0.1.0)
 
+## Releases
+
+Raising `versionCode`/`versionName` in `app/build.gradle.kts` on `main` publishes a release
+automatically once CI is green (release.yml, `workflow_run`). Only bump the version when the user
+wants a release; every bump becomes a public GitHub Release `v<versionName>`.
+
 ## Session rules
 
 - Push to `main` if allowed; otherwise use one branch for the whole session and open a PR into main at the end.

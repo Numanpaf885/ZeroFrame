@@ -137,9 +137,11 @@ on a real phone. Test these features only on emulators, with files that the test
 
 ### Release builds (maintainers)
 
-Pushing a tag that starts with `v` runs the release workflow. It builds an R8-minified APK, signs it
-with a keystore stored in repository secrets, and attaches the APK and its SHA-256 checksum to a
-GitHub Release.
+Releases are automatic: when CI passes on `main` and the `versionName` in `app/build.gradle.kts`
+has no release yet, the release workflow builds an R8-minified APK, signs it with a keystore stored
+in repository secrets, creates the tag `v<versionName>` and attaches the APK and its SHA-256 checksum
+to a GitHub Release. To publish a new version, raise `versionCode` and `versionName`. Pushing a tag
+that starts with `v` also publishes.
 
 You can also start it from the Actions tab (Release → Run workflow): enter a tag such as `v0.1.0` to
 create that tag on the chosen commit and publish, or leave it empty for a dry run that only checks
