@@ -127,10 +127,10 @@
     <string name="reminder_chat">Delete copies in chat apps (WhatsApp, Telegram, Signal…) and ask people you sent them to.</string>
 
     <!-- Scanner -->
-    <string name="scan_intro">The scanner looks for leftover photos and videos in the places a recovery app without root can read: the system trash, thumbnail and cache folders, hidden folders, chat-app folders, files with a wrong extension and images embedded inside other files. If the scanner finds nothing, a no-root recovery app shouldn\'t find anything either.</string>
+    <string name="scan_intro">The scanner finds leftover photos and videos that your gallery doesn\'t show, in the places a recovery app without root can read: the system trash, thumbnail and cache folders, hidden folders, chat-app folders, files with a wrong extension and images embedded inside other files. Photos you can see in the gallery are never listed. If the scanner finds nothing, a no-root recovery app shouldn\'t find anything either.</string>
     <string name="scan_android_data_note">Android 11 and later don\'t let any app read Android/data and Android/obb, so those folders are not scanned.</string>
     <string name="scan_quick">Quick scan</string>
-    <string name="scan_quick_desc">Checks what Android\'s media index knows about, including its trash. Takes seconds.</string>
+    <string name="scan_quick_desc">Looks for photos and videos in Android\'s trash (Android 11 and later). Takes seconds. Use the full scan to find everything else.</string>
     <string name="scan_full">Full scan</string>
     <string name="scan_full_desc">Reads every readable folder on every storage volume and recognises media by its content. Can take several minutes.</string>
     <string name="scan_full_needs_all_files">A full scan needs \"All files access\". Without it, only the quick scan is available.</string>
@@ -160,7 +160,7 @@
     <string name="cat_hidden">Hidden</string>
     <string name="cat_hidden_help">Media in hidden folders or folders marked .nomedia.</string>
     <string name="cat_app_media">App media</string>
-    <string name="cat_app_media_help">Media saved by chat and social apps.</string>
+    <string name="cat_app_media_help">Photos and videos in chat and social app folders that don\'t appear in your gallery.</string>
     <string name="cat_disguised">Disguised</string>
     <string name="cat_disguised_help">Photos and videos with a wrong or missing extension.</string>
     <string name="cat_embedded">Embedded</string>

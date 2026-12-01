@@ -65,6 +65,7 @@ class ScannerTest {
         val jpeg = TestMedia.jpeg(160, 160)
         val prefix = ByteArray(4096) { (it % 200).toByte() }
         val blob = File(dir, "zf_blob.bin").apply { writeBytes(prefix + jpeg + ByteArray(1024)) }
+        val visible = TestMedia.createImage(context, "zf_visible.jpg") // a normal gallery photo
         assertTrue(engine.canFullScan())
 
         val findings = engine.scan(full = true) {}
@@ -75,6 +76,11 @@ class ScannerTest {
                 is FindingSource.Media -> s.item.path
             }
         }
+        val visiblePath = repo.item(visible.id)!!.path
+        assertTrue("photos the gallery shows must never be listed", findings.none {
+            (it.source as? FindingSource.Media)?.item?.id == visible.id || (visiblePath != null && byPath.containsKey(visiblePath))
+        })
+        assertTrue("only trashed MediaStore items may be findings", findings.all { (it.source as? FindingSource.Media)?.trashed != false })
         assertEquals(FindingCategory.Hidden, byPath[hidden.path]?.category)
         assertEquals(FindingCategory.Disguised, byPath[disguised.path]?.category)
         val embedded = byPath[blob.path]

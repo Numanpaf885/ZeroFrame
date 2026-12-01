@@ -32,10 +32,11 @@ data class ScanProgress(val scanned: Int, val found: Int, val phase: ScanPhase)
 enum class ScanPhase { MediaStore, Files, Orphans }
 
 /**
- * Looks where a no-root recovery app can look. Quick scan: MediaStore (including the system trash on
- * API 30+). Full scan: additionally walks every readable directory on every volume, identifying media
- * by magic bytes and carving JPEGs out of other files. Reads are streamed; nothing large is loaded
- * into memory. Cancel by cancelling the calling coroutine.
+ * Looks where a no-root recovery app can look, and reports only leftovers: never a photo or video the
+ * gallery already shows. Quick scan: the MediaStore trash (API 30+). Full scan: additionally walks
+ * every readable directory on every volume, skips files MediaStore indexes, identifies media by magic
+ * bytes and carves JPEGs out of other files. Reads are streamed; nothing large is loaded into memory.
+ * Cancel by cancelling the calling coroutine.
  */
 @Singleton
 class ScanEngine @Inject constructor(
@@ -59,9 +60,8 @@ class ScanEngine @Inject constructor(
             coroutineContext.ensureActive()
             scanned.incrementAndGet()
             item.path?.let { byPath[it] = item }
-            val trashed = isTrashed(item)
-            val category = if (trashed) FindingCategory.Trash else item.path?.let { classifyPath(rootOf(it), it, null) }
-            if (category != null) findings[item.uri.toString()] = mediaFinding(item, category, trashed)
+            // Items the gallery shows are never findings: only what's in the system trash counts here.
+            if (isTrashed(item)) findings[item.uri.toString()] = mediaFinding(item, FindingCategory.Trash, trashed = true)
         }
         report(ScanPhase.MediaStore)
         if (!full) return@withContext findings.values.sortedBy { it.category }
@@ -194,8 +194,6 @@ class ScanEngine @Inject constructor(
         }
         add(context.filesDir.parentFile!!.canonicalPath)
     }
-
-    private fun rootOf(path: String): File? = Volumes.roots(context).firstOrNull { path.startsWith(it.path + "/") }
 
     private fun isTrashed(item: GalleryItem) = item.displayName.startsWith(".trashed-") || item.path?.substringAfterLast('/')?.startsWith(".trashed-") == true
 

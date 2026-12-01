@@ -136,10 +136,10 @@
     <string name="reminder_chat">Elimina las copias en apps de chat (WhatsApp, Telegram, Signal…) y pide lo mismo a quienes se las enviaste.</string>
 
     <!-- Escáner -->
-    <string name="scan_intro">El escáner busca restos de fotos y vídeos en los lugares que puede leer una app de recuperación sin root: la papelera del sistema, carpetas de miniaturas y caché, carpetas ocultas, carpetas de apps de chat, archivos con una extensión incorrecta e imágenes dentro de otros archivos. Si el escáner no encuentra nada, una app de recuperación sin root tampoco debería encontrar nada.</string>
+    <string name="scan_intro">El escáner encuentra restos de fotos y vídeos que tu galería no muestra, en los lugares que puede leer una app de recuperación sin root: la papelera del sistema, carpetas de miniaturas y caché, carpetas ocultas, carpetas de apps de chat, archivos con una extensión incorrecta e imágenes dentro de otros archivos. Las fotos que ves en la galería nunca aparecen. Si el escáner no encuentra nada, una app de recuperación sin root tampoco debería encontrar nada.</string>
     <string name="scan_android_data_note">Android 11 y posteriores no dejan que ninguna app lea Android/data ni Android/obb, así que esas carpetas no se escanean.</string>
     <string name="scan_quick">Escaneo rápido</string>
-    <string name="scan_quick_desc">Revisa lo que conoce el índice multimedia de Android, incluida su papelera. Tarda unos segundos.</string>
+    <string name="scan_quick_desc">Busca fotos y vídeos en la papelera de Android (Android 11 y posteriores). Tarda unos segundos. Usa el escaneo completo para encontrar todo lo demás.</string>
     <string name="scan_full">Escaneo completo</string>
     <string name="scan_full_desc">Lee todas las carpetas legibles de todos los volúmenes y reconoce los archivos multimedia por su contenido. Puede tardar varios minutos.</string>
     <string name="scan_full_needs_all_files">El escaneo completo necesita \"Acceso a todos los archivos\". Sin él solo está disponible el escaneo rápido.</string>
@@ -171,7 +171,7 @@
     <string name="cat_hidden">Ocultos</string>
     <string name="cat_hidden_help">Archivos en carpetas ocultas o marcadas con .nomedia.</string>
     <string name="cat_app_media">Archivos de apps</string>
-    <string name="cat_app_media_help">Fotos y vídeos guardados por apps de chat y redes sociales.</string>
+    <string name="cat_app_media_help">Fotos y vídeos en carpetas de apps de chat y redes sociales que no aparecen en tu galería.</string>
     <string name="cat_disguised">Disfrazados</string>
     <string name="cat_disguised_help">Fotos y vídeos con una extensión incorrecta o sin extensión.</string>
     <string name="cat_embedded">Incrustados</string>
