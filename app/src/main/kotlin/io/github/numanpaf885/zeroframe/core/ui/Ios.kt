@@ -143,9 +143,10 @@ fun GroupedSection(
     modifier: Modifier = Modifier,
     header: String? = null,
     footer: String? = null,
+    inset: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = if (inset) 16.dp else 0.dp, vertical = 10.dp)) {
         if (header != null) {
             Text(
                 header.uppercase(),

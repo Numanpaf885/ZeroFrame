@@ -5,6 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import io.github.numanpaf885.zeroframe.core.ui.GroupedDivider
+import io.github.numanpaf885.zeroframe.core.ui.GroupedRow
+import io.github.numanpaf885.zeroframe.core.ui.GroupedSection
 import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.app.Activity
 import android.os.Build
@@ -165,28 +168,37 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
 @Composable
 private fun ScanStart(canFull: Boolean, onScan: (Boolean) -> Unit) {
     val context = LocalContext.current
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.scan_intro))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Text(stringResource(R.string.scan_android_data_note), style = MaterialTheme.typography.bodySmall)
+    val intro = stringResource(R.string.scan_intro) +
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) "\n\n" + stringResource(R.string.scan_android_data_note) else ""
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+        GroupedSection(footer = intro) {
+            GroupedRow(
+                title = stringResource(R.string.scan_quick),
+                subtitle = stringResource(R.string.scan_quick_desc),
+                chevron = true,
+                onClick = { onScan(false) },
+            )
+            GroupedDivider()
+            GroupedRow(
+                title = stringResource(R.string.scan_full),
+                subtitle = stringResource(R.string.scan_full_desc),
+                chevron = canFull,
+                titleColor = if (canFull) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = if (canFull) ({ onScan(true) }) else null,
+            )
         }
-        Button(onClick = { onScan(false) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scan_quick)) }
-        Text(stringResource(R.string.scan_quick_desc), style = MaterialTheme.typography.bodySmall)
-        Button(onClick = { onScan(true) }, enabled = canFull, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scan_full)) }
-        Text(stringResource(R.string.scan_full_desc), style = MaterialTheme.typography.bodySmall)
         if (!canFull) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(if (StorageAccess.allFilesAccessApplies) R.string.scan_full_needs_all_files else R.string.scan_full_needs_storage))
-                    OutlinedButton(onClick = {
+            GroupedSection(
+                footer = stringResource(if (StorageAccess.allFilesAccessApplies) R.string.scan_full_needs_all_files else R.string.scan_full_needs_storage),
+            ) {
+                GroupedRow(
+                    title = stringResource(if (StorageAccess.allFilesAccessApplies) R.string.all_files_access_grant else R.string.permission_open_settings),
+                    titleColor = MaterialTheme.colorScheme.primary,
+                    chevron = true,
+                    onClick = {
                         if (StorageAccess.allFilesAccessApplies) StorageAccess.openAllFilesAccessSettings(context) else StorageAccess.openAppSettings(context)
-                    }) {
-                        Text(stringResource(if (StorageAccess.allFilesAccessApplies) R.string.all_files_access_grant else R.string.permission_open_settings))
-                    }
-                }
+                    },
+                )
             }
         }
     }

@@ -5,6 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import io.github.numanpaf885.zeroframe.core.ui.GroupedDivider
+import io.github.numanpaf885.zeroframe.core.ui.GroupedRow
+import io.github.numanpaf885.zeroframe.core.ui.GroupedSection
 import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.Manifest
 import android.os.Build
@@ -95,28 +98,23 @@ fun WipeScreen() {
                         )
                     }
                     Text(stringResource(R.string.wipe_choose_volume), style = MaterialTheme.typography.titleMedium)
-                    volumes.forEach { v ->
-                        val stats = remember(v.id) { runCatching { v.stats() }.getOrNull() }
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                                .selectable(selected = selected == v.id, role = Role.RadioButton, onClick = { selected = v.id }),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = selected == v.id, onClick = null)
-                            Column(Modifier.padding(start = 12.dp)) {
-                                Text(v.label)
-                                stats?.let {
-                                    Text(
-                                        stringResource(
-                                            R.string.wipe_volume_stats,
-                                            Formatter.formatShortFileSize(context, it.free),
-                                            Formatter.formatShortFileSize(context, it.total),
-                                            Formatter.formatShortFileSize(context, WipeMath.safetyMargin(it.total)),
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall,
+                    GroupedSection(inset = false) {
+                        volumes.forEachIndexed { i, v ->
+                            if (i > 0) GroupedDivider()
+                            val stats = remember(v.id) { runCatching { v.stats() }.getOrNull() }
+                            GroupedRow(
+                                title = v.label,
+                                subtitle = stats?.let {
+                                    stringResource(
+                                        R.string.wipe_volume_stats,
+                                        Formatter.formatShortFileSize(context, it.free),
+                                        Formatter.formatShortFileSize(context, it.total),
+                                        Formatter.formatShortFileSize(context, WipeMath.safetyMargin(it.total)),
                                     )
-                                }
-                            }
+                                },
+                                checked = selected == v.id,
+                                onClick = { selected = v.id },
+                            )
                         }
                     }
                     if (batteryLow) Text(stringResource(R.string.wipe_battery_low), color = MaterialTheme.colorScheme.error)

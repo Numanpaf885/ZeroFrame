@@ -53,6 +53,7 @@ import coil3.compose.AsyncImage
 import io.github.numanpaf885.zeroframe.R
 import io.github.numanpaf885.zeroframe.core.media.shareMedia
 import io.github.numanpaf885.zeroframe.core.ui.VideoPlayer
+import io.github.numanpaf885.zeroframe.core.ui.sharedMedia
 import io.github.numanpaf885.zeroframe.core.ui.ZoomableBox
 import io.github.numanpaf885.zeroframe.gallery.DeleteConfirmDialog
 import io.github.numanpaf885.zeroframe.gallery.DeleteEffects
@@ -165,7 +166,12 @@ fun ViewerScreen(onBack: () -> Unit, onDeepDelete: () -> Unit, vm: GalleryViewMo
 private fun ViewerPage(item: GalleryItem, isCurrent: Boolean, onTap: () -> Unit) {
     if (!item.isVideo) {
         ZoomableBox(Modifier.fillMaxSize(), onTap = onTap) {
-            AsyncImage(item.uri, contentDescription = item.displayName, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            AsyncImage(
+                item.uri,
+                contentDescription = item.displayName,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().sharedMedia(item.id),
+            )
         }
         return
     }

@@ -46,6 +46,7 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import io.github.numanpaf885.zeroframe.R
 import io.github.numanpaf885.zeroframe.core.ui.pressable
+import io.github.numanpaf885.zeroframe.core.ui.sharedMedia
 import io.github.numanpaf885.zeroframe.gallery.data.Album
 import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 
@@ -108,6 +109,7 @@ fun MediaThumbnail(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
+                .sharedMedia(item.id)
                 .graphicsLayer {
                     scaleX = inset
                     scaleY = inset

@@ -3,6 +3,8 @@ package io.github.numanpaf885.zeroframe.core.navigation
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -37,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,6 +56,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.numanpaf885.zeroframe.R
 import io.github.numanpaf885.zeroframe.core.ui.IosEasing
+import io.github.numanpaf885.zeroframe.core.ui.LocalNavAnimatedVisibilityScope
+import io.github.numanpaf885.zeroframe.core.ui.LocalSharedTransitionScope
 import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteScreen
 import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
 import io.github.numanpaf885.zeroframe.gallery.viewer.ViewerScreen
@@ -84,6 +89,7 @@ private const val LICENSES = "settings/licenses"
 private val FULL_SCREEN = setOf(VIEWER, DEEP_DELETE, VAULT_VIEW, VAULT_CAMERA, VAULT_PICK)
 
 /** App shell: bottom bar on compact widths, navigation rail on medium/expanded (tablets, foldables). */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
     val navController = rememberNavController()
@@ -136,7 +142,11 @@ fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
                     }
                 }
             }
-            AppNavHost(navController, Modifier.weight(1f))
+            SharedTransitionLayout(Modifier.weight(1f)) {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    AppNavHost(navController, Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }
@@ -210,7 +220,9 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
         popExitTransition = popExit,
     ) {
         composable(TopLevel.Gallery.route) {
-            GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum, onDeepDelete = openDeepDelete)
+            CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
+                GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum, onDeepDelete = openDeepDelete)
+            }
         }
         composable(
             ALBUM,
@@ -219,13 +231,15 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 navArgument("name") { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { entry ->
-            GalleryScreen(
-                onOpenViewer = openViewer,
-                onOpenAlbum = openAlbum,
-                onDeepDelete = openDeepDelete,
-                albumName = entry.arguments?.getString("name"),
-                onBack = { navController.popBackStack() },
-            )
+            CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
+                GalleryScreen(
+                    onOpenViewer = openViewer,
+                    onOpenAlbum = openAlbum,
+                    onDeepDelete = openDeepDelete,
+                    albumName = entry.arguments?.getString("name"),
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
         composable(
             VIEWER,
@@ -234,7 +248,11 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
                 navArgument("index") { type = NavType.StringType; defaultValue = "0" },
                 navArgument("newest") { type = NavType.StringType; defaultValue = "true" },
             ),
-        ) { ViewerScreen(onBack = { navController.popBackStack() }, onDeepDelete = openDeepDelete) }
+        ) {
+            CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
+                ViewerScreen(onBack = { navController.popBackStack() }, onDeepDelete = openDeepDelete)
+            }
+        }
         composable(DEEP_DELETE) { DeepDeleteScreen(onClose = { navController.popBackStack() }) }
         composable(TopLevel.Scanner.route) { ScannerScreen() }
         composable(TopLevel.Vault.route) {

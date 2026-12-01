@@ -1,6 +1,7 @@
 package io.github.numanpaf885.zeroframe.vault
 
 import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
+import io.github.numanpaf885.zeroframe.core.ui.pressable
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -232,7 +233,7 @@ private fun VaultThumb(vault: Vault, entry: VaultEntry, selected: Boolean, onCli
     val label = stringResource(if (entry.isVideo) R.string.cd_video else R.string.cd_photo, entry.name)
     Box(
         Modifier.aspectRatio(1f).padding(1.dp).background(MaterialTheme.colorScheme.surfaceVariant)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .pressable(onClick = onClick, onLongClick = onLongClick)
             .semantics {
                 contentDescription = label
                 this.selected = selected
