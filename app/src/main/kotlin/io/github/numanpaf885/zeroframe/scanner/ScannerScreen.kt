@@ -1,5 +1,11 @@
 package io.github.numanpaf885.zeroframe.scanner
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.app.Activity
 import android.os.Build
 import android.text.format.Formatter
@@ -93,8 +99,8 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
     }
     BackHandler(enabled = ui is ScanUi.Results || ui is ScanUi.Report) { vm.backToIdle() }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_scanner)) }) },
+    LargeTitleScaffold(
+        title = stringResource(R.string.nav_scanner),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (ui is ScanUi.Results && selection.isNotEmpty()) {
@@ -115,7 +121,8 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (val state = ui) {
+            AnimatedContent(ui, contentKey = { it::class }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) }, label = "scan") { state ->
+            when (state) {
                 ScanUi.Idle -> ScanStart(canFull = vm.canFullScan(), onScan = vm::scan)
                 is ScanUi.Scanning -> Column(
                     Modifier.fillMaxSize().padding(32.dp),
@@ -129,6 +136,7 @@ fun ScannerScreen(vm: ScannerViewModel = hiltViewModel()) {
                 is ScanUi.Results -> Results(state, selection, onToggle = vm::toggle, onToggleAll = vm::toggleAll, onRescan = vm::rescan)
                 ScanUi.Working -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LinearProgressIndicator() }
                 is ScanUi.Report -> DeepDeleteReportList(state.reports, onDone = vm::rescan)
+            }
             }
         }
     }

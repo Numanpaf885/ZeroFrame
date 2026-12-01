@@ -1,5 +1,11 @@
 package io.github.numanpaf885.zeroframe.deepdelete
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,20 +72,17 @@ fun DeepDeleteScreen(onClose: () -> Unit, vm: DeepDeleteViewModel = hiltViewMode
     // Leaving mid-run would hide the report; block back while deleting.
     BackHandler(enabled = ui is DeepDeleteUi.Running) {}
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.deep_delete_title)) },
-                navigationIcon = {
-                    if (ui !is DeepDeleteUi.Running) {
-                        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
-                    }
-                },
-            )
+    LargeTitleScaffold(
+        title = stringResource(R.string.deep_delete_title),
+        navigationIcon = {
+            if (ui !is DeepDeleteUi.Running) {
+                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+            }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (val state = ui) {
+            AnimatedContent(ui, contentKey = { it::class }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) }, label = "deepDelete") { state ->
+            when (state) {
                 is DeepDeleteUi.FindingSimilar -> Progress(
                     stringResource(R.string.deep_delete_finding_similar, state.done, state.total),
                     if (state.total > 0) state.done / state.total.toFloat() else null,
@@ -90,6 +93,7 @@ fun DeepDeleteScreen(onClose: () -> Unit, vm: DeepDeleteViewModel = hiltViewMode
                     if (state.total > 0) state.done / state.total.toFloat() else null,
                 )
                 is DeepDeleteUi.Finished -> DeepDeleteReportList(state.reports, onDone = onClose)
+            }
             }
         }
     }

@@ -5,6 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,11 +20,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -52,6 +54,8 @@ import io.github.numanpaf885.zeroframe.core.permissions.LimitedAccessBanner
 import io.github.numanpaf885.zeroframe.core.permissions.MediaAccess
 import io.github.numanpaf885.zeroframe.core.permissions.MediaPermissionRequired
 import io.github.numanpaf885.zeroframe.core.permissions.rememberMediaPermissionRequest
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
+import io.github.numanpaf885.zeroframe.core.ui.SegmentedControl
 import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
 
 /**
@@ -85,12 +89,31 @@ fun GalleryScreen(
     val importing by vm.importing.collectAsStateWithLifecycle()
     DeleteEffects(vm, snackbar, onImported = onImported)
 
-    Scaffold(
+    val title = albumName ?: stringResource(if (pickForVault) R.string.vault_pick_title else R.string.nav_gallery)
+    LargeTitleScaffold(
+        title = title,
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            if (selection.isNotEmpty()) {
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+            }
+        },
+        actions = {
+            if (access != MediaAccess.None) {
+                TextButton(onClick = vm::toggleSort) {
+                    Text(stringResource(if (newestFirst) R.string.gallery_sort_newest else R.string.gallery_sort_oldest))
+                }
+            }
+        },
+        topBarOverride = if (selection.isEmpty()) null else {
+            {
                 TopAppBar(
                     title = { Text(pluralStringResource(R.plurals.selection_count, selection.size, selection.size)) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        actionIconContentColor = MaterialTheme.colorScheme.primary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.primary,
+                    ),
                     navigationIcon = {
                         IconButton(onClick = vm::clearSelection) { Icon(Icons.Filled.Close, stringResource(R.string.action_clear_selection)) }
                     },
@@ -106,23 +129,11 @@ fun GalleryScreen(
                                 Icon(Icons.Filled.Delete, stringResource(R.string.action_delete))
                             }
                             IconButton(onClick = { vm.prepareDeepDelete(chosen); onDeepDelete() }) {
-                                Icon(painterResource(R.drawable.ic_delete_forever), stringResource(R.string.action_deep_delete))
-                            }
-                        }
-                    },
-                )
-            } else {
-                TopAppBar(
-                    title = { Text(albumName ?: stringResource(if (pickForVault) R.string.vault_pick_title else R.string.nav_gallery)) },
-                    navigationIcon = {
-                        if (onBack != null) {
-                            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
-                        }
-                    },
-                    actions = {
-                        if (access != MediaAccess.None) {
-                            TextButton(onClick = vm::toggleSort) {
-                                Text(stringResource(if (newestFirst) R.string.gallery_sort_newest else R.string.gallery_sort_oldest))
+                                Icon(
+                                    painterResource(R.drawable.ic_delete_forever),
+                                    stringResource(R.string.action_deep_delete),
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
                             }
                         }
                     },
@@ -135,26 +146,30 @@ fun GalleryScreen(
                 MediaPermissionRequired(onRequest = requestPermission)
                 return@Column
             }
-            if (access == MediaAccess.Partial) LimitedAccessBanner(onSelectMore = requestPermission)
+            AnimatedVisibility(access == MediaAccess.Partial) { LimitedAccessBanner(onSelectMore = requestPermission) }
             if (vm.bucketId == null && !pickForVault) {
-                TabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.gallery_tab_photos)) })
-                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.gallery_tab_albums)) })
-                }
-            }
-            if (tab == 1 && vm.bucketId == null) {
-                AlbumGrid(albums, onOpen = { onOpenAlbum(it.bucketId, it.name) })
-            } else if (items.itemCount == 0) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.gallery_empty)) }
-            } else {
-                MediaGrid(
-                    items = items,
-                    selected = selection.keys,
-                    onOpen = { index ->
-                        if (pickForVault) items.peek(index)?.let(vm::toggleSelection) else onOpenViewer(vm.bucketId, index, newestFirst)
-                    },
-                    onToggle = vm::toggleSelection,
+                SegmentedControl(
+                    options = listOf(stringResource(R.string.gallery_tab_photos), stringResource(R.string.gallery_tab_albums)),
+                    selected = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
+            }
+            Crossfade(targetState = if (vm.bucketId == null) tab else 0, label = "galleryTab") { shown ->
+                when {
+                    shown == 1 -> AlbumGrid(albums, onOpen = { onOpenAlbum(it.bucketId, it.name) })
+                    items.itemCount == 0 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.gallery_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    else -> MediaGrid(
+                        items = items,
+                        selected = selection.keys,
+                        onOpen = { index ->
+                            if (pickForVault) items.peek(index)?.let(vm::toggleSelection) else onOpenViewer(vm.bucketId, index, newestFirst)
+                        },
+                        onToggle = vm::toggleSelection,
+                    )
+                }
             }
         }
     }

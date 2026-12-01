@@ -1,5 +1,11 @@
 package io.github.numanpaf885.zeroframe.wipe
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.Manifest
 import android.os.Build
 import android.text.format.Formatter
@@ -54,7 +60,7 @@ fun WipeScreen() {
     val start = { selected?.let { WipeService.start(context, it) } }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.wipe_title)) }) }) { padding ->
+    LargeTitleScaffold(title = stringResource(R.string.wipe_title)) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -62,7 +68,9 @@ fun WipeScreen() {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Text(stringResource(R.string.wipe_explainer), Modifier.padding(16.dp))
             }
-            when (val s = status) {
+            AnimatedContent(status, contentKey = { it::class }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) }, label = "wipe") { s ->
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (s) {
                 is WipeStatus.Running -> {
                     Text(stringResource(R.string.wipe_running, s.volumeLabel), style = MaterialTheme.typography.titleMedium)
                     if (s.target > 0) {
@@ -118,6 +126,8 @@ fun WipeScreen() {
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.wipe_start)) }
                 }
+            }
+            }
             }
         }
     }

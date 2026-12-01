@@ -254,4 +254,7 @@
     <string name="guarantees_copies">On modern phones deleted photos usually survive as copies: in trash folders, thumbnail caches, hidden folders, chat apps and cloud backups. Deep delete, the similar-copies finder and the scanner target the copies on this device. Copies in other apps\' private folders (Android/data), in the cloud or on other people\'s phones are out of reach: delete those yourself.</string>
     <string name="guarantees_vault_title">The vault</string>
     <string name="guarantees_vault">Vault items are encrypted before they are written, each with its own key, and those keys are wrapped by a key in Android\'s secure hardware. Deleting an item destroys its key and replaces the master key, so even an old copy of the vault\'s files can\'t be decrypted. The vault is protected by your screen lock; anyone who knows your PIN or can unlock your phone can open it.</string>
+    <string name="settings_status_on">On</string>
+    <string name="settings_status_off">Off</string>
+    <string name="settings_version_label">Version</string>
 </resources>

@@ -1,8 +1,10 @@
 package io.github.numanpaf885.zeroframe.gallery.data
 
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 
-/** One image or video row from MediaStore. */
+/** One image or video row from MediaStore. Immutable, so Compose can skip unchanged thumbnails. */
+@Immutable
 data class GalleryItem(
     val id: Long,
     val uri: Uri,
@@ -25,4 +27,5 @@ data class GalleryItem(
     val volumeName: String?,
 )
 
+@Immutable
 data class Album(val bucketId: Long, val name: String, val count: Int, val cover: GalleryItem)

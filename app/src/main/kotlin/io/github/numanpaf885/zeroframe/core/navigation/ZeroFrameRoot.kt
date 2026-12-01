@@ -2,6 +2,17 @@ package io.github.numanpaf885.zeroframe.core.navigation
 
 import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -13,18 +24,25 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -34,6 +52,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.numanpaf885.zeroframe.R
+import io.github.numanpaf885.zeroframe.core.ui.IosEasing
 import io.github.numanpaf885.zeroframe.deepdelete.DeepDeleteScreen
 import io.github.numanpaf885.zeroframe.gallery.GalleryScreen
 import io.github.numanpaf885.zeroframe.gallery.viewer.ViewerScreen
@@ -79,14 +98,19 @@ fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showNav && compact) {
-                NavigationBar {
-                    TopLevel.entries.forEach { dest ->
-                        NavigationBarItem(
-                            selected = selected(dest),
-                            onClick = { navigate(dest) },
-                            icon = { Icon(dest.icon, contentDescription = null) },
-                            label = { Text(stringResource(dest.label)) },
-                        )
+                // iOS-style tab bar: hairline on top, no indicator pill, accent-coloured selection.
+                Column {
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+                        TopLevel.entries.forEach { dest ->
+                            NavigationBarItem(
+                                selected = selected(dest),
+                                onClick = { navigate(dest) },
+                                icon = { Icon(dest.icon, contentDescription = null) },
+                                label = { Text(stringResource(dest.label), style = MaterialTheme.typography.labelSmall) },
+                                colors = tabColors(),
+                            )
+                        }
                     }
                 }
             }
@@ -94,19 +118,72 @@ fun ZeroFrameRoot(widthSizeClass: WindowWidthSizeClass) {
     ) { padding ->
         Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             if (showNav && !compact) {
-                NavigationRail {
+                NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     TopLevel.entries.forEach { dest ->
                         NavigationRailItem(
                             selected = selected(dest),
                             onClick = { navigate(dest) },
                             icon = { Icon(dest.icon, contentDescription = null) },
-                            label = { Text(stringResource(dest.label)) },
+                            label = { Text(stringResource(dest.label), style = MaterialTheme.typography.labelSmall) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                         )
                     }
                 }
             }
             AppNavHost(navController, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun tabColors() = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    selectedTextColor = MaterialTheme.colorScheme.primary,
+    indicatorColor = Color.Transparent,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+private val TOP_LEVEL_ROUTES = TopLevel.entries.map { it.route }.toSet()
+private const val PUSH_MS = 380
+
+private fun isTabSwitch(from: NavBackStackEntry, to: NavBackStackEntry) =
+    from.destination.route in TOP_LEVEL_ROUTES && to.destination.route in TOP_LEVEL_ROUTES
+
+private fun isViewer(entry: NavBackStackEntry) = entry.destination.route == VIEWER || entry.destination.route == VAULT_VIEW
+
+// iOS-like transitions: tabs cross-fade; pushed screens slide in from the right while the screen
+// underneath drifts a third to the left; the photo viewer fades and scales in.
+private val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    when {
+        isTabSwitch(initialState, targetState) -> fadeIn(tween(220))
+        isViewer(targetState) -> fadeIn(tween(250)) + scaleIn(tween(300, easing = IosEasing), initialScale = 0.92f)
+        else -> slideInHorizontally(tween(PUSH_MS, easing = IosEasing)) { it }
+    }
+}
+private val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    when {
+        isTabSwitch(initialState, targetState) -> fadeOut(tween(180))
+        isViewer(targetState) -> fadeOut(tween(250))
+        else -> slideOutHorizontally(tween(PUSH_MS, easing = IosEasing)) { -it / 3 } + fadeOut(tween(PUSH_MS), targetAlpha = 0.6f)
+    }
+}
+private val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    when {
+        isViewer(initialState) -> fadeIn(tween(250))
+        else -> slideInHorizontally(tween(PUSH_MS, easing = IosEasing)) { -it / 3 } + fadeIn(tween(PUSH_MS), initialAlpha = 0.6f)
+    }
+}
+private val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    when {
+        isViewer(initialState) -> fadeOut(tween(220)) + scaleOut(tween(250, easing = IosEasing), targetScale = 0.92f)
+        else -> slideOutHorizontally(tween(PUSH_MS, easing = IosEasing)) { it }
     }
 }
 
@@ -123,7 +200,15 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
     }
     val openAlbum = { bucket: Long, name: String -> navController.navigate("album/$bucket?name=${Uri.encode(name)}") }
     val openDeepDelete = { navController.navigate(DEEP_DELETE) }
-    NavHost(navController, startDestination = TopLevel.Gallery.route, modifier = modifier) {
+    NavHost(
+        navController,
+        startDestination = TopLevel.Gallery.route,
+        modifier = modifier,
+        enterTransition = enter,
+        exitTransition = exit,
+        popEnterTransition = popEnter,
+        popExitTransition = popExit,
+    ) {
         composable(TopLevel.Gallery.route) {
             GalleryScreen(onOpenViewer = openViewer, onOpenAlbum = openAlbum, onDeepDelete = openDeepDelete)
         }

@@ -1,5 +1,11 @@
 package io.github.numanpaf885.zeroframe.gallery.viewer
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -27,11 +33,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -49,6 +58,8 @@ import io.github.numanpaf885.zeroframe.gallery.DeleteConfirmDialog
 import io.github.numanpaf885.zeroframe.gallery.DeleteEffects
 import io.github.numanpaf885.zeroframe.gallery.GalleryViewModel
 import io.github.numanpaf885.zeroframe.gallery.data.GalleryItem
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /** Full-screen viewer: swipe between items, pinch-zoom images, play videos. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +76,8 @@ fun ViewerScreen(onBack: () -> Unit, onDeepDelete: () -> Unit, vm: GalleryViewMo
     val pager = rememberPagerState(initialPage = vm.initialIndex.coerceIn(0, items.itemCount - 1)) { items.itemCount }
     val current: GalleryItem? = items.peek(pager.currentPage.coerceIn(0, items.itemCount - 1))
     var chrome by rememberSaveable { mutableStateOf(true) }
+    val dismiss = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     var info by remember { mutableStateOf<GalleryItem?>(null) }
     var confirmDelete by remember { mutableStateOf<GalleryItem?>(null) }
     val context = LocalContext.current
@@ -73,7 +86,7 @@ fun ViewerScreen(onBack: () -> Unit, onDeepDelete: () -> Unit, vm: GalleryViewMo
         containerColor = Color.Black,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (chrome) {
+            AnimatedVisibility(chrome && dismiss.value == 0f, enter = fadeIn(), exit = fadeOut()) {
                 TopAppBar(
                     title = { Text(current?.displayName.orEmpty(), maxLines = 1) },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -104,10 +117,34 @@ fun ViewerScreen(onBack: () -> Unit, onDeepDelete: () -> Unit, vm: GalleryViewMo
         },
     ) { padding ->
         // Full-bleed on purpose: media draws under the translucent bar.
+        // Swipe down to close, like iOS Photos: the photo follows the finger and shrinks. When zoomed
+        // in, ZoomableBox consumes the drag (it pans) and this doesn't start.
         HorizontalPager(
             state = pager,
             key = items.itemKey { it.id },
-            modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .consumeWindowInsets(padding)
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures(
+                        onDragEnd = {
+                            scope.launch {
+                                if (abs(dismiss.value) > size.height * 0.15f) onBack() else dismiss.animateTo(0f, spring(dampingRatio = 0.7f))
+                            }
+                        },
+                        onDragCancel = { scope.launch { dismiss.animateTo(0f) } },
+                        onVerticalDrag = { change, dy ->
+                            change.consume()
+                            scope.launch { dismiss.snapTo(dismiss.value + dy) }
+                        },
+                    )
+                }
+                .graphicsLayer {
+                    val progress = (abs(dismiss.value) / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    translationY = dismiss.value
+                    scaleX = 1f - progress * 0.3f
+                    scaleY = 1f - progress * 0.3f
+                },
         ) { page ->
             val item = items[page]
             if (item == null) {

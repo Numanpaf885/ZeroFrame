@@ -1,0 +1,16 @@
+{
+  "uniqueId": "rsms:inter",
+  "artifactVersion": "4.1",
+  "name": "Inter",
+  "description": "Inter typeface by Rasmus Andersson, bundled as static Latin subsets.",
+  "website": "https://rsms.me/inter/",
+  "developers": [
+    {
+      "name": "The Inter Project Authors",
+      "organisationUrl": "https://github.com/rsms/inter"
+    }
+  ],
+  "licenses": [
+    "OFL-1.1"
+  ]
+}

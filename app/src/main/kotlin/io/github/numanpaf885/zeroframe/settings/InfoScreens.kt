@@ -1,5 +1,6 @@
 package io.github.numanpaf885.zeroframe.settings
 
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,16 +29,11 @@ import io.github.numanpaf885.zeroframe.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
-            )
-        },
+    LargeTitleScaffold(
+        title = title,
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
     ) { padding -> content(Modifier.fillMaxSize().padding(padding)) }
 }
 

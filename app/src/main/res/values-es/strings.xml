@@ -266,4 +266,7 @@
     <string name="guarantees_copies">En los teléfonos actuales las fotos borradas suelen sobrevivir como copias: en papeleras, cachés de miniaturas, carpetas ocultas, apps de chat y copias de seguridad en la nube. La eliminación profunda, el buscador de copias parecidas y el escáner se ocupan de las copias de este dispositivo. Las copias en las carpetas privadas de otras apps (Android/data), en la nube o en los teléfonos de otras personas quedan fuera de su alcance: elimínalas tú.</string>
     <string name="guarantees_vault_title">La bóveda</string>
     <string name="guarantees_vault">Los elementos de la bóveda se cifran antes de escribirse, cada uno con su propia clave, y esas claves están protegidas por una clave del hardware seguro de Android. Eliminar un elemento destruye su clave y sustituye la clave maestra, así que ni siquiera una copia antigua de los archivos de la bóveda se puede descifrar. La bóveda está protegida por tu bloqueo de pantalla: quien conozca tu PIN o pueda desbloquear tu teléfono puede abrirla.</string>
+    <string name="settings_status_on">Activado</string>
+    <string name="settings_status_off">Desactivado</string>
+    <string name="settings_version_label">Versión</string>
 </resources>

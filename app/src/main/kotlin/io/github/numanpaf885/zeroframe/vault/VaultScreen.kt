@@ -1,5 +1,6 @@
 package io.github.numanpaf885.zeroframe.vault
 
+import io.github.numanpaf885.zeroframe.core.ui.LargeTitleScaffold
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -99,30 +100,27 @@ fun VaultScreen(
     }
     BackHandler(enabled = selection.isNotEmpty()) { vm.clearSelection() }
 
-    Scaffold(
+    LargeTitleScaffold(
+        title = stringResource(R.string.nav_vault),
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            if (selection.isNotEmpty()) {
+        actions = {
+            if (unlocked) {
+                IconButton(onClick = vm::lock) { Icon(Icons.Filled.Lock, stringResource(R.string.vault_lock)) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.action_more)) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.vault_destroy), color = MaterialTheme.colorScheme.error) },
+                        onClick = { menu = false; destroyStep = 1 },
+                    )
+                }
+            }
+        },
+        topBarOverride = if (selection.isEmpty()) null else {
+            {
                 TopAppBar(
                     title = { Text(pluralStringResource(R.plurals.selection_count, selection.size, selection.size)) },
                     navigationIcon = { IconButton(onClick = vm::clearSelection) { Icon(Icons.Filled.Close, stringResource(R.string.action_clear_selection)) } },
                     actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.action_delete)) } },
-                )
-            } else {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.nav_vault)) },
-                    actions = {
-                        if (unlocked) {
-                            IconButton(onClick = vm::lock) { Icon(Icons.Filled.Lock, stringResource(R.string.vault_lock)) }
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.action_more)) }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.vault_destroy), color = MaterialTheme.colorScheme.error) },
-                                    onClick = { menu = false; destroyStep = 1 },
-                                )
-                            }
-                        }
-                    },
                 )
             }
         },

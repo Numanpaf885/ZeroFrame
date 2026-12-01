@@ -236,12 +236,14 @@ private class MediaPagingSource(
 ) : PagingSource<Int, GalleryItem>() {
     override val jumpingSupported = true
 
+    // One COUNT per refresh (a new source is created on every invalidation), not one per page.
+    private val total by lazy { repo.count(bucketId) }
+
     override fun getRefreshKey(state: PagingState<Int, GalleryItem>): Int? =
         state.anchorPosition?.let { it / MediaStoreRepository.PAGE }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, GalleryItem> = withContext(Dispatchers.IO) {
         try {
-            val total = repo.count(bucketId)
             val lastPage = if (total == 0) 0 else (total - 1) / MediaStoreRepository.PAGE
             val page = (params.key ?: 0).coerceIn(0, lastPage)
             val offset = page * MediaStoreRepository.PAGE
